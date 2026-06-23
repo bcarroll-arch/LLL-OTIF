@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--white:#ffffff;--off:#fafafa;--rule:#e8e8e8;--rule-light:#f2f2f2;--ink:#111111;--ink2:#444444;--ink3:#888888;--ink4:#bbbbbb;--red:#c0392b;--red-bg:#fdf2f1;--amber:#b45309;--amber-bg:#fefbf0;--green:#1a6b3c;--green-bg:#f0faf4;--blue:#1a4db5;--blue-bg:#f0f4fd;--canvas:#ebebeb}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans",sans-serif;background:var(--canvas);color:var(--ink);min-height:100vh;padding:20px;line-height:1.4;font-size:13px}
+.shell{max-width:1240px;margin:0 auto;background:var(--white);border:1px solid var(--rule);box-shadow:0 1px 3px rgba(0,0,0,.06),0 8px 32px rgba(0,0,0,.05)}
+.gb-top{background:var(--off);border-bottom:1px solid var(--rule-light);padding:0 20px;height:30px;display:flex;align-items:center;justify-content:flex-end}
+.gb-verified{display:flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;font-size:.62rem;color:var(--ink);letter-spacing:.04em}
+.gb-ts-box{color:var(--ink);margin-left:8px;padding:1px 6px;border:1px solid var(--rule);background:var(--white)}
+.gb-slicer{background:var(--off);border-bottom:1px solid var(--rule);padding:0 20px;height:38px;display:flex;align-items:center;gap:0;flex-wrap:nowrap}
+.gb-ddl-row{background:var(--off);border-bottom:1px solid var(--rule);padding:0 20px;height:38px;display:flex;align-items:center;gap:12px}
+.gb-label{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-right:8px;white-space:nowrap}
+.gb-chips{display:flex;gap:2px}
+.gb-chip{font-family:"IBM Plex Mono",monospace;font-size:.62rem;padding:2px 7px;border:1px solid var(--rule);background:var(--white);color:var(--ink2);cursor:pointer;user-select:none;transition:all .1s;white-space:nowrap}
+.gb-chip:hover{border-color:var(--ink3)}.gb-chip.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.gb-sep{width:1px;height:14px;background:var(--rule);margin:0 12px;flex-shrink:0}
+.gb-spacer{flex:1}
+select.ddl{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.02em;padding:2px 20px 2px 7px;height:22px;border:1px solid var(--rule);background:var(--white);color:var(--ink2);cursor:pointer;appearance:auto;outline:none;border-radius:0}
+.outcome-strip{border-bottom:1px solid var(--rule);padding:0 20px;height:52px;display:flex;align-items:center;background:var(--white)}
+.os-otif{display:flex;align-items:baseline;gap:10px;padding-right:24px;border-right:1px solid var(--rule);margin-right:24px}
+.os-label{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.os-val{font-family:"IBM Plex Mono",monospace;font-size:1.55rem;font-weight:400;letter-spacing:-.02em;line-height:1;color:var(--red)}
+.os-gap{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--red);align-self:center}
+.os-l2s{display:flex;align-items:center;flex:1}
+.os-l2{padding:0 20px;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;gap:1px}
+.os-l2:last-child{border-right:none}
+.os-l2-lbl{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.os-l2-val{font-family:"IBM Plex Mono",monospace;font-size:.95rem;font-weight:500;color:var(--ink)}
+.os-l2-val.bad{color:var(--red)}.os-l2-val.warn{color:var(--amber)}.os-l2-val.ok{color:var(--green)}
+.os-spark{display:flex;align-items:flex-end;gap:2px;height:20px;margin-left:auto;padding-left:24px}
+.spk{width:4px;border-radius:1px 1px 0 0;background:var(--rule)}
+.spk.bad{background:#e8c0bc}.spk.ok{background:#a8d4bc}.spk.curr{background:var(--ink)}
+.page-nav{border-bottom:1px solid var(--rule);padding:0 20px;display:flex;align-items:stretch;height:44px;background:var(--white)}
+.pn-tab{display:flex;align-items:center;gap:8px;padding:0 16px;font-size:.78rem;font-weight:400;color:var(--ink3);cursor:pointer;border:none;border-bottom:2px solid transparent;user-select:none;white-space:nowrap;background:none}
+.pn-tab:hover{color:var(--ink2)}.pn-tab.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.pn-audience{font-family:"IBM Plex Mono",monospace;font-size:.58rem;color:var(--ink4);letter-spacing:.04em}
+.pn-badge{font-family:"IBM Plex Mono",monospace;font-size:.58rem;padding:1px 5px;background:var(--red-bg);color:var(--red);border:1px solid #e8c5c2}
+.ctx-bar{border-bottom:1px solid var(--rule);padding:0 20px;height:36px;display:flex;align-items:center;gap:6px;background:var(--off)}
+.crumb{font-family:"IBM Plex Mono",monospace;font-size:.65rem;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.crumb .active{color:var(--ink)}.crumb .sep{color:var(--ink4)}
+.ctx-spacer{flex:1}
+.ctx-period{font-family:"IBM Plex Mono",monospace;font-size:.63rem;color:var(--ink3)}
+.back-btn{font-family:"IBM Plex Mono",monospace;font-size:.62rem;color:var(--ink3);cursor:pointer;padding:3px 8px;border:1px solid var(--rule);background:var(--white)}
+.back-btn:hover{color:var(--ink);border-color:var(--ink3)}
+.section-label{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:18px 20px 8px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--rule)}
+.ind{width:2px;align-self:stretch;flex-shrink:0;background:var(--rule)}
+.ind.ok{background:var(--green)}.ind.warn{background:var(--amber)}.ind.bad{background:var(--red)}
+</style>
+<title>08 — Diagnostic Ladder Detail DDL — Units Per Carton · All Sites</title>
+<style>
+.diag-layout{display:grid;grid-template-columns:200px 1fr;min-height:600px}
+.diag-sidebar{border-right:1px solid var(--rule);background:var(--off)}
+.ds-head{padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--white)}
+.ds-head h3{font-size:.72rem;font-weight:600;color:var(--ink)}
+.ds-section{font-family:"IBM Plex Mono",monospace;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);padding:10px 14px 4px;border-top:1px solid var(--rule-light)}
+.ds-item{padding:6px 14px;font-size:.73rem;color:var(--ink3);display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-left:2px solid transparent}
+.ds-item:hover{color:var(--ink2)}.ds-item.active{color:var(--ink);background:var(--white);border-left-color:var(--ink);font-weight:500}
+.ds-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.ds-dot.warn{background:var(--amber)}.ds-dot.bad{background:var(--red)}
+.diag-main{padding:16px 20px;display:flex;flex-direction:column;gap:14px;background:#f0efed}
+.period-tabs{display:flex;gap:4px;align-items:center}
+.pt-btn{font-family:"IBM Plex Mono",monospace;font-size:.65rem;padding:4px 12px;border:1px solid var(--rule);background:var(--white);color:var(--ink2);cursor:pointer}
+.pt-btn.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.pt-btn:disabled{color:var(--ink4);cursor:not-allowed;opacity:.6}
+.hero-card{border:1px solid var(--rule);background:var(--white);padding:16px 20px}
+.hc-main{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:flex-start;margin-bottom:12px}
+.hc-lbl{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.hc-val{font-family:"IBM Plex Mono",monospace;font-size:2.4rem;font-weight:300;letter-spacing:-.04em;color:var(--green);line-height:1}
+.hc-tgt{font-size:.67rem;color:var(--ink3);margin-top:3px}
+.hc-meta{display:flex;gap:20px;padding-top:12px;border-top:1px solid var(--rule-light)}
+.hcm{display:flex;flex-direction:column;gap:2px}
+.hcm-l{font-family:"IBM Plex Mono",monospace;font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.hcm-v{font-family:"IBM Plex Mono",monospace;font-size:.95rem;font-weight:500}
+.hcm-v.bad{color:var(--red)}.hcm-v.warn{color:var(--amber)}.hcm-v.ok{color:var(--green)}
+.hcm-sub{font-size:.62rem;color:var(--ink3)}
+.hc-spark{display:flex;align-items:flex-end;gap:3px;height:44px}
+.hc-spk{flex:1;border-radius:1px 1px 0 0;background:var(--rule)}
+.hc-spk.ok{background:#a8d4bc}.hc-spk.curr{background:var(--ink)}
+.feeds-banner{padding:10px 14px;background:var(--amber-bg);border:1px solid #e8d5b0;display:flex;align-items:center;gap:20px}
+.fb-lbl{font-family:"IBM Plex Mono",monospace;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:3px}
+.fb-val{font-family:"IBM Plex Mono",monospace;font-size:.92rem;font-weight:500;color:var(--ink)}
+.chart-card{border:1px solid var(--rule);background:var(--white);padding:14px 16px}
+.chart-title{font-size:.75rem;font-weight:500;color:var(--ink);margin-bottom:4px}
+.chart-legend{font-family:"IBM Plex Mono",monospace;font-size:.6rem;color:var(--ink3);display:flex;gap:16px;margin-bottom:12px}
+.leg{display:flex;align-items:center;gap:6px}
+.sites-table{border:1px solid var(--rule);background:var(--white)}
+.st-head{display:grid;grid-template-columns:80px 100px 1fr 60px 60px 60px 60px;padding:6px 14px;border-bottom:1px solid var(--rule);background:var(--off);gap:8px}
+.sth{font-family:"IBM Plex Mono",monospace;font-size:.57rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.st-row{display:grid;grid-template-columns:80px 100px 1fr 60px 60px 60px 60px;padding:8px 14px;border-bottom:1px solid var(--rule-light);align-items:center;gap:8px}
+.st-row:last-child{border-bottom:none}.st-row:nth-child(even){background:var(--off)}
+.st-row.r-red{border-left:3px solid var(--red)}.st-row.r-amber{border-left:3px solid var(--amber)}
+.stc{font-size:.73rem;color:var(--ink2)}
+.stc.mono{font-family:"IBM Plex Mono",monospace;font-size:.7rem}
+.stc.bad{color:var(--red);font-weight:600}.stc.warn{color:var(--amber);font-weight:600}.stc.ok{color:var(--green);font-weight:600}
+.st-pill{font-family:"IBM Plex Mono",monospace;font-size:.58rem;padding:2px 8px;border-radius:99px;border:1px solid;white-space:nowrap}
+.st-pill.ok{color:var(--green);border-color:#b0d4bc;background:var(--green-bg)}
+.st-pill.warn{color:var(--amber);border-color:#e8d5b0;background:var(--amber-bg)}
+.st-pill.bad{color:var(--red);border-color:#e8c5c2;background:var(--red-bg)}
+.bar-mini{height:6px;background:var(--rule-light);border-radius:2px;overflow:hidden}
+.bar-mini-fill{height:100%;background:var(--green);border-radius:2px}
+.bar-mini-fill.warn{background:var(--amber)}.bar-mini-fill.bad{background:var(--red)}
+.spark-mini{display:flex;align-items:flex-end;gap:1px;height:14px}
+.spk-mini{width:5px;border-radius:1px 1px 0 0;background:var(--rule)}
+.spk-mini.ok{background:#a8d4bc}.spk-mini.bad{background:#e8c0bc}.spk-mini.warn{background:#e8d0a0}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="gb-ddl-row">
+  <div class="gb-label">Channel</div>
+  <select class="ddl"><option>All</option><option>Ecom</option><option>Retail</option><option>Alt Channel</option><option>Transfers</option></select>
+  <div class="gb-sep"></div>
+  <div class="gb-label">Order Type</div>
+  <select class="ddl"><option>All</option><option>Ecom</option><option>Alloc</option><option>Replen</option><option>Special</option></select>
+  <div class="gb-sep"></div>
+  <div class="gb-label">Period</div>
+  <select class="ddl"><option>WTD</option><option>Last Complete Week</option><option>MTD</option><option>Rolling 12 WK</option><option>YTD</option></select>
+  <div class="gb-spacer"></div>
+  <div class="gb-verified"><svg width="67" height="16" viewBox="0 0 67 16" fill="none"><defs><linearGradient id="p1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a8e8d8"/><stop offset="50%" stop-color="#6dcfb8"/><stop offset="100%" stop-color="#4bbaa0"/></linearGradient><linearGradient id="p2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".7"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="67" height="16" rx="8" fill="url(#p1)"/><rect x="1" y="1" width="65" height="8.3" rx="7" fill="url(#p2)"/><text x="33.5" y="11.1" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-size="8.3" font-weight="600" fill="#1a6b4a" letter-spacing=".04em">Verified</text></svg><svg width="14" height="14" viewBox="0 0 32 32" fill="none"><defs><radialGradient id="ig1" cx="42%" cy="38%" r="58%"><stop offset="0%" stop-color="#c8eaf8"/><stop offset="55%" stop-color="#5bbde4"/><stop offset="100%" stop-color="#2288bb"/></radialGradient></defs><circle cx="16" cy="16" r="15" fill="url(#ig1)"/><circle cx="16" cy="10.5" r="1.6" fill="white"/><rect x="14.4" y="13.5" width="3.2" height="8.5" rx="1.4" fill="white"/></svg> Last Refreshed <span class="gb-ts-box">Feb-17-26 06:14 AM</span></div>
+</div>
+<div class="outcome-strip">
+  <div class="os-otif"><div><div class="os-label">L1 · OTIF</div><div class="os-val">89.4%</div></div><div class="os-gap">▼ −5.6%</div></div>
+  <div class="os-l2s">
+    <div class="os-l2"><div class="os-l2-lbl">On-Time</div><div class="os-l2-val warn">92.1%</div></div>
+    <div class="os-l2"><div class="os-l2-lbl">In-Full</div><div class="os-l2-val ok">96.8%</div></div>
+    <div class="os-l2"><div class="os-l2-lbl">Accuracy</div><div class="os-l2-val bad">88.9%</div></div>
+    <div class="os-l2"><div class="os-l2-lbl">Sites on Target</div><div class="os-l2-val warn">3 / 6</div></div>
+    <div class="os-l2"><div class="os-l2-lbl">Exceptions</div><div class="os-l2-val bad">19</div></div>
+  </div>
+  <div class="os-spark">
+    <div class="spk bad" style="height:52%"></div><div class="spk" style="height:62%"></div><div class="spk" style="height:70%"></div>
+    <div class="spk ok" style="height:84%"></div><div class="spk ok" style="height:81%"></div><div class="spk" style="height:75%"></div>
+    <div class="spk bad" style="height:59%"></div><div class="spk bad" style="height:55%"></div><div class="spk bad" style="height:52%"></div>
+    <div class="spk bad" style="height:50%"></div><div class="spk bad" style="height:48%"></div><div class="spk curr" style="height:46%"></div>
+  </div>
+</div>
+<div class="page-nav"><button class="pn-tab">Network Overview <span class="pn-audience">All sites</span> <span class="pn-badge">3 below target</span></button><button class="pn-tab">Site Details <span class="pn-audience">Site Analysis</span></button><button class="pn-tab active">Diagnostic Ladder <span class="pn-audience">Analyst · Ops</span></button><button class="pn-tab">Control Tower <span class="pn-audience">Meetings · PC</span></button><button class="pn-tab">Exception Grid <span class="pn-audience">Prod. Control</span> <span class="pn-badge">19</span></button></div>
+<div class="ctx-bar">
+  <div class="crumb">
+    <span class="active">Diagnostic Ladder</span><span class="sep">›</span>
+    <span>Cost Pyramid</span><span class="sep">›</span>
+    <span>Outbound Units Per Carton</span><span class="sep">›</span><span>All Sites</span>
+  </div>
+  <div class="ctx-spacer"></div>
+  <select class="ddl"><option>All</option><option>BRM</option><option>COL</option><option>DEL</option><option>LAX</option><option>TIL</option><option>TOR</option></select>
+  <div class="ctx-period" style="margin-left:12px">FW09 · Mon Feb 17, 2026 · WTD</div>
+</div>
+<div class="diag-layout">
+  <div class="diag-sidebar">
+    <div class="ds-head"><h3>KPI Navigator</h3></div>
+    <div class="ds-section">L1 · Outcome</div>
+    <div class="ds-item">OTIF Rate <div class="ds-dot bad"></div></div>
+    <div class="ds-section">L2 · Drivers</div>
+    <div class="ds-item">On-Time Rate <div class="ds-dot warn"></div></div>
+    <div class="ds-item">In-Full Rate <div class="ds-dot ok"></div></div>
+    <div class="ds-item">Order Accuracy <div class="ds-dot bad"></div></div>
+    <div class="ds-section">Cost Pyramid</div>
+    <div class="ds-item active">Units Per Carton <div class="ds-dot ok"></div></div>
+    <div class="ds-item">Cost Per Unit <div class="ds-dot warn"></div></div>
+    <div class="ds-item">Carton Spend <div class="ds-dot bad"></div></div>
+    <div class="ds-item">Labor Efficiency <div class="ds-dot warn"></div></div>
+    <div class="ds-section">L3 · Diagnostics</div>
+    <div class="ds-item">Wave Adherence <div class="ds-dot bad"></div></div>
+    <div class="ds-item">Forecast Variance <div class="ds-dot bad"></div></div>
+    <div class="ds-item">Pick Accuracy <div class="ds-dot ok"></div></div>
+  </div>
+  <div class="diag-main">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px"><div class="gb-label">Period</div><select class="ddl"><option>WTD</option><option>Last Complete Week</option><option>MTD</option><option>Rolling 12 WK</option><option>YTD</option></select></div>
+    </div>
+    <div class="hero-card">
+      <div class="hc-main">
+        <div>
+          <div class="hc-lbl">Network UPC · WTD</div>
+          <div class="hc-val">18.9</div>
+          <div class="hc-tgt">Target 18.5 · +0.4 above · vs LY ▲ +0.4</div>
+        </div>
+        <div class="hc-spark">
+          <div class="hc-spk ok" style="height:37%"></div><div class="hc-spk ok" style="height:43%"></div><div class="hc-spk ok" style="height:53%"></div>
+          <div class="hc-spk ok" style="height:60%"></div><div class="hc-spk ok" style="height:67%"></div><div class="hc-spk ok" style="height:57%"></div>
+          <div class="hc-spk ok" style="height:50%"></div><div class="hc-spk ok" style="height:53%"></div><div class="hc-spk ok" style="height:63%"></div>
+          <div class="hc-spk ok" style="height:70%"></div><div class="hc-spk ok" style="height:67%"></div><div class="hc-spk curr" style="height:63%"></div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px">Sites on Target</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:1.4rem;font-weight:300;color:var(--green)">5 / 8</div>
+        </div>
+      </div>
+      <div class="hc-meta">
+        <div class="hcm"><div class="hcm-l">Cartons</div><div class="hcm-v">42,800</div><div class="hcm-sub">▼ −3.1% vs LY</div></div>
+        <div class="hcm"><div class="hcm-l">Units Out</div><div class="hcm-v">809K</div><div class="hcm-sub">▲ +1.2% vs LY</div></div>
+        <div class="hcm"><div class="hcm-l">Single-Unit Rate</div><div class="hcm-v bad">18%</div><div class="hcm-sub">Dilutive to UPC</div></div>
+        <div class="hcm"><div class="hcm-l">Sites on Target</div><div class="hcm-v ok">5 / 8</div><div class="hcm-sub">3 sites below 18.5</div></div>
+      </div>
+    </div>
+    <div class="feeds-banner">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)">Feeds Into ›</div>
+      <div class="hcm"><div class="fb-lbl">Cost Per Unit</div><div class="fb-val" style="color:var(--amber)">$1.84 <span style="font-size:.7rem;color:var(--ink3)">target $1.75</span></div></div>
+      <div class="hcm"><div class="fb-lbl">Carton Spend WTD</div><div class="fb-val" style="color:var(--red)">$78.6K</div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">12-Week Units Per Carton Trend — All Sites</div>
+      <div class="chart-legend">
+        <span class="leg"><svg width="20" height="2"><line x1="0" y1="1" x2="20" y2="1" stroke="#1a6b3c" stroke-width="2"/></svg> Actual</span>
+        <span class="leg"><svg width="20" height="2"><line x1="0" y1="1" x2="20" y2="1" stroke="#bbbbbb" stroke-width="1.5" stroke-dasharray="4,2"/></svg> LY Same Week</span>
+        <span class="leg"><svg width="20" height="2"><line x1="0" y1="1" x2="20" y2="1" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="2,2"/></svg> Target 18.5</span>
+      </div>
+      <svg viewBox="0 0 760 160" style="width:100%;height:160px;display:block" xmlns="http://www.w3.org/2000/svg">
+  <!-- Grid lines -->
+  <line x1="50" y1="10" x2="50" y2="140" stroke="#e8e8e8" stroke-width="1"/>
+  <line x1="50" y1="140" x2="750" y2="140" stroke="#e8e8e8" stroke-width="1"/>
+  <!-- Y axis labels: range 17-20, 3 units -->
+  <text x="44" y="14" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">20</text>
+  <text x="44" y="57" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">19</text>
+  <text x="44" y="97" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">18</text>
+  <text x="44" y="140" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">17</text>
+  <!-- Horizontal grid at 18.5 (target) -->
+  <line x1="50" y1="76.7" x2="750" y2="76.7" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="754" y="80" font-family="IBM Plex Mono,monospace" font-size="8" fill="#888">18.5</text>
+  <!-- X labels W1-W12: x positions 50 + i*63.6 -->
+  <!-- actual=[18.1,18.3,18.6,18.8,19.0,18.7,18.5,18.6,18.9,19.1,19.0,18.9] -->
+  <!-- ly=[17.8,18.0,18.2,18.3,18.4,18.3,18.4,18.3,18.4,18.5,18.5,18.5] -->
+  <!-- y = 10 + (20 - val) / 3 * 130 -->
+  <!-- Actual (green) -->
+  <polyline points="50,140 113.6,127.3 177.3,114.7 240.9,106.3 304.5,97.3 368.2,106.3 431.8,114.7 495.5,110.7 559.1,102.3 622.7,93.3 686.4,97.3 750,102.3" fill="none" stroke="#1a6b3c" stroke-width="2"/>
+  <!-- LY (gray dashed) -->
+  <polyline points="50,153 113.6,140 177.3,127 240.9,123 304.5,119 368.2,123 431.8,119 495.5,123 559.1,119 622.7,115 686.4,115 750,115" fill="none" stroke="#bbbbbb" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <!-- Dots on actual -->
+  <circle cx="50" cy="140" r="3" fill="#1a6b3c"/>
+  <circle cx="113.6" cy="127.3" r="3" fill="#1a6b3c"/>
+  <circle cx="177.3" cy="114.7" r="3" fill="#1a6b3c"/>
+  <circle cx="240.9" cy="106.3" r="3" fill="#1a6b3c"/>
+  <circle cx="304.5" cy="97.3" r="3" fill="#1a6b3c"/>
+  <circle cx="368.2" cy="106.3" r="3" fill="#1a6b3c"/>
+  <circle cx="431.8" cy="114.7" r="3" fill="#1a6b3c"/>
+  <circle cx="495.5" cy="110.7" r="3" fill="#1a6b3c"/>
+  <circle cx="559.1" cy="102.3" r="3" fill="#1a6b3c"/>
+  <circle cx="622.7" cy="93.3" r="3" fill="#1a6b3c"/>
+  <circle cx="686.4" cy="97.3" r="3" fill="#1a6b3c"/>
+  <circle cx="750" cy="102.3" r="3" fill="#1a6b3c"/>
+  <!-- X labels -->
+  <text x="50" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W1</text>
+  <text x="113.6" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W2</text>
+  <text x="177.3" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W3</text>
+  <text x="240.9" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W4</text>
+  <text x="304.5" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W5</text>
+  <text x="368.2" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W6</text>
+  <text x="431.8" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W7</text>
+  <text x="495.5" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W8</text>
+  <text x="559.1" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W9</text>
+  <text x="622.7" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W10</text>
+  <text x="686.4" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W11</text>
+  <text x="750" y="155" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#888">W12</text>
+</svg>
+    </div>
+    <div class="sites-table">
+      <div class="st-head">
+        <div class="sth">Site</div>
+        <div class="sth">Status</div>
+        <div class="sth">UPC</div>
+        <div class="sth">Cartons</div>
+        <div class="sth">Units</div>
+        <div class="sth">vs LY</div>
+        <div class="sth">4W Trend</div>
+      </div>
+      <div class="st-row">
+        <div class="stc mono">DC1</div>
+        <div><span class="st-pill ok">On Target</span></div>
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--green);margin-bottom:3px">19.4</div><div class="bar-mini"><div class="bar-mini-fill" style="width:65%"></div></div></div>
+        <div class="stc mono">5,200</div><div class="stc mono">101K</div>
+        <div class="stc ok">▲ +0.6</div>
+        <div><div class="spark-mini"><div class="spk-mini ok" style="height:70%"></div><div class="spk-mini ok" style="height:78%"></div><div class="spk-mini ok" style="height:82%"></div><div class="spk-mini ok" style="height:85%"></div></div></div>
+      </div>
+      <div class="st-row">
+        <div class="stc mono">DC2</div>
+        <div><span class="st-pill ok">On Target</span></div>
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--green);margin-bottom:3px">19.1</div><div class="bar-mini"><div class="bar-mini-fill" style="width:64%"></div></div></div>
+        <div class="stc mono">4,800</div><div class="stc mono">92K</div>
+        <div class="stc ok">▲ +0.3</div>
+        <div><div class="spark-mini"><div class="spk-mini ok" style="height:68%"></div><div class="spk-mini ok" style="height:72%"></div><div class="spk-mini ok" style="height:76%"></div><div class="spk-mini ok" style="height:80%"></div></div></div>
+      </div>
+      <div class="st-row">
+        <div class="stc mono">DC3</div>
+        <div><span class="st-pill ok">On Target</span></div>
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--green);margin-bottom:3px">18.7</div><div class="bar-mini"><div class="bar-mini-fill" style="width:62%"></div></div></div>
+        <div class="stc mono">6,100</div><div class="stc mono">114K</div>
+        <div class="stc ok">▲ +0.2</div>
+        <div><div class="spark-mini"><div class="spk-mini ok" style="height:60%"></div><div class="spk-mini ok" style="height:65%"></div><div class="spk-mini ok" style="height:68%"></div><div class="spk-mini ok" style="height:72%"></div></div></div>
+      </div>
+      <div class="st-row">
+        <div class="stc mono">DC4</div>
+        <div><span class="st-pill ok">On Target</span></div>
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--green);margin-bottom:3px">18.6</div><div class="bar-mini"><div class="bar-mini-fill" style="width:62%"></div></div></div>
+        <div class="stc mono">4,400</div><div class="stc mono">82K</div>
+        <div class="stc" style="color:var(--ink3)">0.0</div>
+        <div><div class="spark-mini"><div class="spk-mini ok" style="height:62%"></div><div class="spk-mini ok" style="height:64%"></div><div class="spk-mini ok" style="height:64%"></div><div class="spk-mini ok" style="height:62%"></div></div></div>
+      </div>
+      <div class="st-row r-amber">
+        <div class="stc mono">DC5</div>
+        <div><span class="st-pill warn">At Risk</span></div>
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--amber);margin-bottom:3px">18.2</div><div class="bar-mini"><div class="bar-mini-fill warn" style="width:61%"></div></div></div>
+        <div class="stc mono">5,800</div><div class="stc mono">105K</div>
+        <div class="stc" style="color:var(--amber)">▼ −0.2</div>
+        <div><div class="spark-mini"><div class="spk-mini ok" style="height:68%"></div><div class="spk-mini warn" style="height:64%"></div><div class="spk-mini warn" style="height:60%"></div><div class="spk-mini warn" style="height:58%"></div></div></div>
+      </div>
+      <div class="st-row r-amber">
+        <div class="stc mono">DC7</div>
+        <div><span class="st-pill warn">At Risk</span></div>
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--amber);margin-bottom:3px">18.0</div><div class="bar-mini"><div class="bar-mini-fill warn" style="width:60%"></div></div></div>
+        <div class="stc mono">5,200</div><div class="stc mono">94K</div>
+        <div class="stc" style="color:var(--amber)">▼ −0.4</div>
+        <div><div class="spark-mini"><div class="spk-mini ok" style="height:70%"></div><div class="spk-mini " style="height:62%"></div><div class="spk-mini warn" style="height:58%"></div><div class="spk-mini warn" style="height:55%"></div></div></div>
+      </div>
+      <div class="st-row r-red">
+        <div class="stc mono">DC6</div>
+        <div><span class="st-pill bad">Breach</span></div>
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--red);margin-bottom:3px">17.8</div><div class="bar-mini"><div class="bar-mini-fill bad" style="width:59%"></div></div></div>
+        <div class="stc mono">6,500</div><div class="stc mono">116K</div>
+        <div class="stc bad">▼ −0.7</div>
+        <div><div class="spark-mini"><div class="spk-mini ok" style="height:72%"></div><div class="spk-mini " style="height:60%"></div><div class="spk-mini bad" style="height:50%"></div><div class="spk-mini bad" style="height:42%"></div></div></div>
+      </div>
+      <div class="st-row r-red">
+        <div class="stc mono">DC8</div>
+        <div><span class="st-pill bad">Breach</span></div>
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--red);margin-bottom:3px">17.4</div><div class="bar-mini"><div class="bar-mini-fill bad" style="width:58%"></div></div></div>
+        <div class="stc mono">4,800</div><div class="stc mono">83K</div>
+        <div class="stc bad">▼ −1.1</div>
+        <div><div class="spark-mini"><div class="spk-mini ok" style="height:68%"></div><div class="spk-mini " style="height:54%"></div><div class="spk-mini bad" style="height:42%"></div><div class="spk-mini bad" style="height:36%"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+function toggleChip(el,group){
+  const parent=el.closest("[data-group]");
+  if(parent) parent.querySelectorAll(".gb-chip").forEach(c=>c.classList.remove("on"));
+  el.classList.add("on");
+}
+
+</script>
+</body>
+</html>

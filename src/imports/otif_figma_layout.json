@@ -1,0 +1,1268 @@
+{
+  "figma_layout_export": {
+    "version": "2.0",
+    "export_date": "2026-06-10",
+    "description": "OTIF Dashboard — Pixel-based grid layout definitions for all mockup screens. Compatible with Figma REST API and plugin import.",
+    "canvas": {
+      "background": "#E8E8E8",
+      "grid_unit": 8,
+      "base_font": "IBM Plex Sans",
+      "mono_font": "IBM Plex Mono"
+    },
+    "design_tokens": {
+      "colors": {
+        "white":       "#FFFFFF",
+        "off_white":   "#FAFAFA",
+        "canvas_bg":   "#EBEBEB",
+        "rule":        "#E8E8E8",
+        "rule_light":  "#F2F2F2",
+        "ink_100":     "#111111",
+        "ink_80":      "#444444",
+        "ink_50":      "#888888",
+        "ink_25":      "#BBBBBB",
+        "red":         "#C0392B",
+        "red_bg":      "#FDF2F1",
+        "amber":       "#B45309",
+        "amber_bg":    "#FEFBF0",
+        "green":       "#1A6B3C",
+        "green_bg":    "#F0FAF4",
+        "blue":        "#1A4DB5",
+        "blue_bg":     "#F0F4FD"
+      },
+      "typography": {
+        "nav_label":      { "family": "IBM Plex Sans", "size": 12, "weight": 500, "case": "none" },
+        "kpi_label":      { "family": "IBM Plex Mono", "size": 9,  "weight": 700, "case": "uppercase", "letterSpacing": "0.07em" },
+        "kpi_value_lg":   { "family": "IBM Plex Mono", "size": 28, "weight": 300 },
+        "kpi_value_xl":   { "family": "IBM Plex Mono", "size": 38, "weight": 300 },
+        "kpi_delta":      { "family": "IBM Plex Mono", "size": 10, "weight": 400 },
+        "section_label":  { "family": "IBM Plex Sans", "size": 10, "weight": 700, "case": "uppercase", "letterSpacing": "0.08em" },
+        "body":           { "family": "IBM Plex Sans", "size": 12, "weight": 400 },
+        "body_small":     { "family": "IBM Plex Sans", "size": 11, "weight": 400 },
+        "badge":          { "family": "IBM Plex Sans", "size": 10, "weight": 600 },
+        "mono_data":      { "family": "IBM Plex Mono", "size": 11, "weight": 400 }
+      },
+      "spacing": {
+        "nav_height":   44,
+        "strip_height": 52,
+        "ctx_height":   36,
+        "page_padding": 20,
+        "card_padding": 16,
+        "gap_sm":       8,
+        "gap_md":       12,
+        "gap_lg":       20
+      }
+    },
+    "shared_chrome": {
+      "description": "These chrome zones appear on every screen at identical pixel positions",
+      "zones": [
+        {
+          "id": "CHROME_GLOBAL_NAV",
+          "label": "Global Navigation Bar",
+          "x": 0, "y": 0,
+          "width": "100%", "height": 44,
+          "background": "#FFFFFF",
+          "border_bottom": { "color": "#E8E8E8", "width": 1 },
+          "layout": "flex-row",
+          "children": [
+            {
+              "id": "CHROME_FILTER_CHANNEL",
+              "label": "Channel Filter",
+              "x": 16, "y": 0, "height": 44,
+              "layout": "flex-row gap-0",
+              "items": ["CHANNEL label", "All (active)", "Ecom", "Retail", "Wholesale"]
+            },
+            {
+              "id": "CHROME_FILTER_PERIOD",
+              "label": "Period Filter",
+              "x": 220, "y": 0, "height": 44,
+              "layout": "flex-row gap-0",
+              "items": ["PERIOD label", "WTD (active)", "MTD", "12-Wk"]
+            },
+            {
+              "id": "CHROME_TIMESTAMP",
+              "label": "Timestamp",
+              "x_anchor": "right", "x_offset": -16, "y": 0, "height": 44,
+              "content": "WM · as of · Thu 6:14 AM",
+              "typography": "body_small",
+              "color": "ink_50"
+            }
+          ]
+        },
+        {
+          "id": "CHROME_KPI_STRIP",
+          "label": "KPI Summary Strip",
+          "x": 0, "y": 44,
+          "width": "100%", "height": 52,
+          "background": "#FFFFFF",
+          "border_bottom": { "color": "#E8E8E8", "width": 1 },
+          "layout": "flex-row gap-20 px-16",
+          "kpi_pills": [
+            {
+              "id": "STRIP_OTIF",
+              "label": "L1 · OTIF",
+              "value": "91.2%",
+              "delta": "▼ −3.8pp",
+              "delta_color": "red",
+              "badge": { "text": "vs LY ▼ −1.2pp", "color": "red" },
+              "value_color": "red",
+              "width": 140
+            },
+            { "id": "STRIP_SEP_1", "type": "separator", "width": 1, "height": 32 },
+            {
+              "id": "STRIP_ON_TIME",
+              "label": "ON-TIME",
+              "value": "93.4%",
+              "delta": "▼ −0.8 LY",
+              "delta_color": "red",
+              "width": 80
+            },
+            {
+              "id": "STRIP_IN_FULL",
+              "label": "IN-FULL",
+              "value": "97.1%",
+              "delta": "▲ +0.4 LY",
+              "delta_color": "green",
+              "width": 80
+            },
+            {
+              "id": "STRIP_ACCURACY",
+              "label": "ACCURACY",
+              "value": "89.4%",
+              "delta": "▼ −2.1 LY",
+              "delta_color": "red",
+              "width": 80
+            },
+            { "id": "STRIP_SEP_2", "type": "separator", "width": 1, "height": 32 },
+            {
+              "id": "STRIP_SITES_ON_TARGET",
+              "label": "SITES ON TARGET",
+              "value": "4 / 8",
+              "sub": "incl. 2 3PL",
+              "width": 100
+            },
+            { "id": "STRIP_SEP_3", "type": "separator", "width": 1, "height": 32 },
+            {
+              "id": "STRIP_EXCEPTIONS",
+              "label": "EXCEPTIONS",
+              "value": "22",
+              "delta": "▲ +5 vs LY wk",
+              "delta_color": "red",
+              "width": 100
+            },
+            {
+              "id": "STRIP_SPARKBAR",
+              "type": "sparkbar_chart",
+              "x_anchor": "right",
+              "x_offset": -16,
+              "width": 80,
+              "height": 28,
+              "bars": 12
+            }
+          ]
+        },
+        {
+          "id": "CHROME_PAGE_TABS",
+          "label": "Page Navigation Tabs",
+          "x": 0, "y": 96,
+          "width": "100%", "height": 36,
+          "background": "#FFFFFF",
+          "border_bottom": { "color": "#E8E8E8", "width": 1 },
+          "layout": "flex-row px-16",
+          "tabs": [
+            { "id": "TAB_NETWORK",    "label": "Network Overview",  "sub": "All sites", "badge": { "text": "4 below target", "color": "amber" } },
+            { "id": "TAB_EXECUTIVE",  "label": "Executive Overview","sub": "Leadership" },
+            { "id": "TAB_DIAGNOSTIC", "label": "Diagnostic Ladder", "sub": "Analyst · Ops" },
+            { "id": "TAB_CONTROL",    "label": "Control Tower",     "sub": "Meetings · PC" },
+            { "id": "TAB_EXCEPTIONS", "label": "Exception Grid",    "sub": "Prod. Control", "badge": { "text": "22", "color": "red" } }
+          ],
+          "tab_style": {
+            "height": 36,
+            "padding": "0 14px",
+            "active_indicator": { "position": "bottom", "height": 2, "color": "ink_100" },
+            "inactive_color": "ink_50",
+            "active_color": "ink_100"
+          }
+        }
+      ],
+      "chrome_total_height": 132
+    },
+    "screens": [
+      {
+        "id": "SCREEN_01",
+        "name": "Network Overview",
+        "filename": "01_OTIFNetwork_Overview.png",
+        "canvas_position": { "x": 0, "y": 0 },
+        "artboard": { "width": 1288, "height": 924 },
+        "active_tab": "TAB_NETWORK",
+        "content_origin": { "x": 0, "y": 132 },
+        "content_height": 792,
+        "zones": [
+          {
+            "id": "S01_CTX_BAR",
+            "label": "Context Bar",
+            "x": 0, "y": 132,
+            "width": 1288, "height": 36,
+            "background": "#FAFAFA",
+            "border_bottom": { "color": "#E8E8E8", "width": 1 },
+            "layout": "flex-row justify-between px-16",
+            "children": [
+              { "id": "S01_CRUMB", "type": "breadcrumb", "content": "Network · All 8 Sites · 6 DC + 2 3PL" },
+              { "id": "S01_FW_DATE", "type": "label", "content": "FW08 · Mon Feb 17 – Sun Feb 23, 2026 · LY: FW08 · Mon Feb 19, 2025", "color": "ink_50" }
+            ]
+          },
+          {
+            "id": "S01_KPI_ROW",
+            "label": "Network KPI Summary Row",
+            "x": 0, "y": 168,
+            "width": 1288, "height": 80,
+            "background": "#FFFFFF",
+            "border_bottom": { "color": "#E8E8E8", "width": 1 },
+            "layout": "flex-row divide-x",
+            "columns": 5,
+            "kpi_blocks": [
+              { "id": "S01_KPI_OTIF",       "label": "NETWORK OTIF · WTD",     "value": "91.2%",  "value_color": "red",   "sub1": "Target 95.0% ▼ −3.8pp", "sub2": "vs LY FW08 ▼ −1.2pp", "width": 258 },
+              { "id": "S01_KPI_SITES",       "label": "SITES AT / ABOVE TARGET","value": "4 / 8",  "value_color": "ink",   "sub1": "4 sites below (incl. 2 3PL)", "sub2": "vs LY was 5/8",     "width": 258 },
+              { "id": "S01_KPI_OT",          "label": "NETWORK ON-TIME",        "value": "93.4%",  "value_color": "amber", "sub1": "Target 95.0% ▼ −1.6pp", "sub2": "vs LY ▼ −0.8pp",      "width": 258 },
+              { "id": "S01_KPI_IF",          "label": "NETWORK IN-FULL",        "value": "97.1%",  "value_color": "green", "sub1": "Target 95.0% ▲ +2.1pp", "sub2": "vs LY ▼ −0.8pp",      "width": 258 },
+              { "id": "S01_KPI_EXCEPTIONS",  "label": "ACTIVE EXCEPTIONS",      "value": "22",     "value_color": "red",   "sub1": "Across all sites · WTD",  "sub2": "vs LY FW08 was 17",   "width": 256 }
+            ]
+          },
+          {
+            "id": "S01_BAR_SECTION",
+            "label": "OTIF By Site — Bar Chart",
+            "x": 0, "y": 248,
+            "width": 1288, "height": 320,
+            "background": "#FFFFFF",
+            "padding": "16px 20px",
+            "children": [
+              {
+                "id": "S01_BAR_HEADER",
+                "label": "Section Label",
+                "x": 20, "y": 264,
+                "content": "OTIF BY SITE · WTD VS LY FW08",
+                "typography": "section_label",
+                "color": "ink_50"
+              },
+              {
+                "id": "S01_BAR_SUBTITLE",
+                "label": "Chart Subtitle",
+                "x": 20, "y": 290,
+                "content": "Site OTIF vs 95% network target — click row to drill in",
+                "typography": "body"
+              },
+              {
+                "id": "S01_BAR_LEGEND",
+                "x_anchor": "right", "x_offset": -20, "y": 290,
+                "type": "legend",
+                "items": [
+                  { "color": "green", "label": "On target" },
+                  { "color": "amber", "label": "At Risk" },
+                  { "color": "red",   "label": "Breach" },
+                  { "color": "blue",  "label": "3PL · limited data" }
+                ]
+              },
+              {
+                "id": "S01_BAR_CHART",
+                "label": "Horizontal Bar Chart",
+                "x": 20, "y": 314,
+                "width": 1248, "height": 222,
+                "type": "horizontal_bar_chart",
+                "header_row": { "columns": ["SITE", "OTIF WTD", { "align": "right", "label": "95%" }, "THIS WK", "VS LY FW08"], "height": 22 },
+                "rows": [
+                  { "site": "DC1", "otif": 96.8, "status": "on_target", "this_wk": "96.8%", "vs_ly": "▲ +0.6" },
+                  { "site": "DC2", "otif": 95.4, "status": "on_target", "this_wk": "95.4%", "vs_ly": "▲ +1.2" },
+                  { "site": "DC3", "otif": 95.1, "status": "on_target", "this_wk": "95.1%", "vs_ly": "▼ −0.3" },
+                  { "site": "DC4", "otif": 95.0, "status": "on_target", "this_wk": "95.0%", "vs_ly": "= Flat" },
+                  { "site": "DC5", "otif": 92.3, "status": "at_risk",   "this_wk": "92.3%", "vs_ly": "▼ −1.4" },
+                  { "site": "DC6", "otif": 88.1, "status": "breach",    "this_wk": "88.1%", "vs_ly": "▼ −2.8" },
+                  { "site": "DC7", "otif": 91.6, "status": "at_risk",   "this_wk": "91.6%", "vs_ly": "− est." , "flag": "3PL" },
+                  { "site": "DC8", "otif": 84.2, "status": "breach",    "this_wk": "84.2%", "vs_ly": "− est." , "flag": "3PL" }
+                ],
+                "row_height": 25,
+                "bar_track": { "x": 120, "width": 900, "target_line_pct": 95.0 },
+                "status_colors": { "on_target": "#1A6B3C", "at_risk": "#B45309", "breach": "#C0392B" }
+              }
+            ]
+          },
+          {
+            "id": "S01_SITE_CARDS_SECTION",
+            "label": "Site Cards Grid",
+            "x": 0, "y": 568,
+            "width": 1288, "height": 356,
+            "background": "#FAFAFA",
+            "padding": "0 20px 20px",
+            "children": [
+              {
+                "id": "S01_CARDS_HEADER",
+                "x": 20, "y": 584,
+                "content": "SITE CARDS · CLICK TO DRILL IN",
+                "typography": "section_label",
+                "color": "ink_50"
+              },
+              {
+                "id": "S01_3PL_BANNER",
+                "label": "3PL Info Banner",
+                "x": 20, "y": 604,
+                "width": 1248, "height": 28,
+                "background": "#FEFBF0",
+                "border": { "color": "#B45309", "width": 1 },
+                "border_left": { "color": "#B45309", "width": 3 },
+                "content": "⬡ 3PL sites (DC7, DC8) operate on limited data feeds. OTIF is carrier-reported; L3/L4 metrics are estimated or unavailable. vs LY comparisons are approximate.",
+                "typography": "body_small",
+                "color": "amber"
+              },
+              {
+                "id": "S01_CARDS_GRID",
+                "label": "2-Row × 4-Column Site Card Grid",
+                "x": 20, "y": 640,
+                "width": 1248, "height": 284,
+                "layout": "grid",
+                "grid_columns": 4,
+                "grid_rows": 2,
+                "gap": 12,
+                "card_width": 303,
+                "card_height": 136,
+                "card_template": {
+                  "id": "SITE_CARD_TEMPLATE",
+                  "description": "Repeatable site card component",
+                  "background": "#FFFFFF",
+                  "border": { "color": "#E8E8E8", "width": 1 },
+                  "border_left": { "width": 3, "color": "status_color" },
+                  "border_radius": 0,
+                  "zones": [
+                    {
+                      "id": "CARD_HEADER",
+                      "x": 12, "y": 10, "height": 18,
+                      "layout": "flex-row justify-between",
+                      "children": [
+                        { "id": "CARD_SITE_NAME", "typography": "body", "weight": 600 },
+                        { "id": "CARD_STATUS_BADGE", "typography": "badge", "border_radius": 3, "padding": "2px 6px" }
+                      ]
+                    },
+                    {
+                      "id": "CARD_OTIF_VALUE",
+                      "x": 12, "y": 32,
+                      "typography": "kpi_value_xl",
+                      "color": "status_color"
+                    },
+                    {
+                      "id": "CARD_DELTA",
+                      "x_anchor": "right", "x_offset": -12, "y": 36,
+                      "typography": "kpi_delta"
+                    },
+                    {
+                      "id": "CARD_SPARKLINE",
+                      "x": 12, "y": 72,
+                      "width": "calc(100% - 24px)", "height": 12,
+                      "type": "sparkline_bars",
+                      "bar_count": 8,
+                      "bar_status_colors": { "on_target": "#1A6B3C", "at_risk": "#B45309", "breach": "#C0392B", "neutral": "#E8E8E8" }
+                    },
+                    {
+                      "id": "CARD_METRICS_GRID",
+                      "x": 12, "y": 90,
+                      "width": "calc(100% - 24px)", "height": 28,
+                      "layout": "grid grid-cols-2",
+                      "items": [
+                        { "label": "ON-TIME",  "value_key": "on_time" },
+                        { "label": "IN-FULL",  "value_key": "in_full" },
+                        { "label": "ACCURACY", "value_key": "accuracy" },
+                        { "label": "FCST VAR", "value_key": "fcst_var" }
+                      ]
+                    },
+                    {
+                      "id": "CARD_FOOTER",
+                      "x": 12, "y": 120,
+                      "width": "calc(100% - 24px)", "height": 16,
+                      "border_top": { "color": "#F2F2F2", "width": 1 },
+                      "layout": "flex-row justify-between",
+                      "children": [
+                        { "id": "CARD_EXCEPTIONS", "typography": "body_small", "color": "ink_50" },
+                        { "id": "CARD_DRILL_LINK",  "typography": "mono_data",  "color": "ink_50", "content": "View detail →" }
+                      ]
+                    }
+                  ]
+                },
+                "instances": [
+                  { "site": "DC1", "status": "on_target", "otif": "96.8%", "on_time": "97.2%", "in_full": "97.9%", "accuracy": "99.2%", "fcst_var": "+4%",  "exceptions": 0 },
+                  { "site": "DC2", "status": "on_target", "otif": "95.4%", "on_time": "96.0%", "in_full": "97.2%", "accuracy": "99.0%", "fcst_var": "−2%",  "exceptions": 1 },
+                  { "site": "DC3", "status": "on_target", "otif": "95.1%", "on_time": "95.8%", "in_full": "96.4%", "accuracy": "98.2%", "fcst_var": "+8%",  "exceptions": 2 },
+                  { "site": "DC4", "status": "on_target", "otif": "95.0%", "on_time": "95.4%", "in_full": "97.0%", "accuracy": "98.8%", "fcst_var": "+3%",  "exceptions": 1 },
+                  { "site": "DC5", "status": "at_risk",   "otif": "92.3%", "on_time": "91.8%", "in_full": "96.3%", "accuracy": "97.4%", "fcst_var": "+12%", "exceptions": 4 },
+                  { "site": "DC6", "status": "breach",    "otif": "88.1%", "on_time": "91.4%", "in_full": "96.1%", "accuracy": "88.9%", "fcst_var": "+18%", "exceptions": 7 },
+                  { "site": "DC7", "status": "at_risk",   "otif": "91.6%", "on_time": "90.2%", "in_full": "95.1%", "accuracy": "est.",  "fcst_var": "est.", "exceptions": 8, "flag": "3PL" },
+                  { "site": "DC8", "status": "breach",    "otif": "84.2%", "on_time": "87.1%", "in_full": "93.2%", "accuracy": "est.",  "fcst_var": "est.", "exceptions": 2, "flag": "3PL" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      {
+        "id": "SCREEN_02",
+        "name": "Executive Overview",
+        "filename": "02_Executive_Overview.png",
+        "canvas_position": { "x": 1348, "y": 0 },
+        "artboard": { "width": 1288, "height": 672 },
+        "active_tab": "TAB_EXECUTIVE",
+        "content_origin": { "x": 0, "y": 132 },
+        "content_height": 540,
+        "zones": [
+          {
+            "id": "S02_CTX_BAR",
+            "label": "Context Bar",
+            "x": 0, "y": 132,
+            "width": 1288, "height": 36,
+            "layout": "flex-row justify-between px-16",
+            "children": [
+              { "id": "S02_CRUMB", "content": "Executive Overview · Network · All Sites" },
+              { "id": "S02_FW",    "content": "FW08 · Mon Feb 17, 2026" }
+            ]
+          },
+          {
+            "id": "S02_L1_SECTION",
+            "label": "L1 Outcome Section",
+            "x": 0, "y": 168,
+            "width": 1288, "height": 160,
+            "padding": "0 20px 16px",
+            "children": [
+              { "id": "S02_L1_LABEL", "x": 20, "y": 176, "content": "L1 OUTCOME", "typography": "section_label", "color": "ink_50" },
+              {
+                "id": "S02_L1_CARD",
+                "label": "Network OTIF Hero Card",
+                "x": 20, "y": 196,
+                "width": 1248, "height": 120,
+                "background": "#FFFFFF",
+                "border": { "color": "#E8E8E8", "width": 1 },
+                "layout": "grid grid-cols-[auto_1fr_auto] gap-32 items-center px-20",
+                "children": [
+                  {
+                    "id": "S02_HERO_MAIN",
+                    "children": [
+                      { "id": "S02_HERO_LABEL", "content": "NETWORK OTIF RATE · WTD", "typography": "kpi_label" },
+                      { "id": "S02_HERO_VAL",   "content": "91.2%", "font_size": 48, "font_weight": 300, "color": "red", "font_family": "IBM Plex Mono" },
+                      { "id": "S02_HERO_SUB1",  "content": "Target 95.0% · Gap −3.8pp · 4 of 8 sites below target" },
+                      { "id": "S02_HERO_SUB2",  "content": "vs LY FW08 (Mon Feb 19, 2025): ▼ −1.2pp (was 92.4%)" }
+                    ]
+                  },
+                  {
+                    "id": "S02_HERO_SPARKLINE",
+                    "type": "trend_blocks",
+                    "width": "auto", "height": 48,
+                    "description": "12 colored blocks showing weekly trend",
+                    "blocks": 12,
+                    "colors": ["red","neutral","neutral","green","green","neutral","red","red","red","red","red","black"]
+                  },
+                  {
+                    "id": "S02_HERO_ORDERS",
+                    "align": "right",
+                    "children": [
+                      { "id": "S02_ORDERS_LABEL", "content": "ORDERS EVALUATED", "typography": "kpi_label" },
+                      { "id": "S02_ORDERS_VAL",   "content": "94,816", "font_size": 22, "font_weight": 300, "font_family": "IBM Plex Mono" },
+                      { "id": "S02_ORDERS_SUB",   "content": "Network · WTD · binary" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "S02_L2_SECTION",
+            "label": "L2 Drivers Section",
+            "x": 0, "y": 328,
+            "width": 1288, "height": 120,
+            "padding": "0 20px 16px",
+            "children": [
+              { "id": "S02_L2_LABEL", "x": 20, "y": 336, "content": "L2 DRIVERS", "typography": "section_label", "color": "ink_50" },
+              {
+                "id": "S02_L2_GRID",
+                "x": 20, "y": 356,
+                "width": 1248, "height": 80,
+                "layout": "grid grid-cols-3 gap-12",
+                "cards": [
+                  {
+                    "id": "S02_L2_OT",
+                    "label": "On-Time Rate",
+                    "value": "93.4%", "value_color": "amber",
+                    "bar_pct": 93.4, "bar_color": "amber",
+                    "sub1": "Target 95.0% · ▼ −1.6pp",
+                    "sub2": "vs LY FW08: ▼ −0.8pp (was 94.2%)"
+                  },
+                  {
+                    "id": "S02_L2_IF",
+                    "label": "In-Full Rate",
+                    "value": "97.1%", "value_color": "green",
+                    "bar_pct": 97.1, "bar_color": "green",
+                    "sub1": "Target 95.0% · ▲ +2.1pp",
+                    "sub2": "vs LY FW08: ▲ +0.4pp (was 96.7%)"
+                  },
+                  {
+                    "id": "S02_L2_ACC",
+                    "label": "Order Accuracy",
+                    "value": "89.4%", "value_color": "red",
+                    "bar_pct": 89.4, "bar_color": "red",
+                    "sub1": "Target 99.0% · ▼ −9.6pp",
+                    "sub2": "vs LY FW08: ▼ −2.1pp (was 91.5%)"
+                  }
+                ],
+                "card_style": {
+                  "background": "#FFFFFF",
+                  "border": { "color": "#E8E8E8", "width": 1 },
+                  "padding": 16,
+                  "label_typography": "kpi_label",
+                  "value_typography": { "font_size": 28, "font_weight": 300, "font_family": "IBM Plex Mono" },
+                  "bar": { "height": 3, "track_color": "#F2F2F2", "margin_top": 8 }
+                }
+              }
+            ]
+          },
+          {
+            "id": "S02_CONTEXT_SECTION",
+            "label": "Context Signals Section",
+            "x": 0, "y": 448,
+            "width": 1288, "height": 120,
+            "padding": "0 20px 20px",
+            "children": [
+              { "id": "S02_CTX_LABEL", "x": 20, "y": 456, "content": "CONTEXT SIGNALS", "typography": "section_label", "color": "ink_50" },
+              {
+                "id": "S02_CTX_GRID",
+                "x": 20, "y": 476,
+                "width": 1248, "height": 80,
+                "layout": "grid grid-cols-3 gap-12",
+                "cards": [
+                  { "id": "S02_CTX_FV",   "label": "FORECAST VARIANCE (NETWORK)", "value": "+13%",   "value_color": "red",   "sub": "Tolerance ±10% · Planning accountability\nvs LY: worse (LY was +7%)" },
+                  { "id": "S02_CTX_BREACH","label": "SITES IN BREACH",             "value": "2",      "value_color": "red",   "sub": "DC6 · DC8 3PL · immediate action\nvs LY FW08: was 1 site" },
+                  { "id": "S02_CTX_EXC",  "label": "ACTIVE EXCEPTIONS",           "value": "22",     "value_color": "red",   "sub": "Across 8 sites · WTD\nvs LY FW08: was 17" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      {
+        "id": "SCREEN_03",
+        "name": "Diagnostic Ladder",
+        "filename": "03_Diagnostic_Ladder.png",
+        "canvas_position": { "x": 0, "y": 984 },
+        "artboard": { "width": 1288, "height": 700 },
+        "active_tab": "TAB_DIAGNOSTIC",
+        "content_origin": { "x": 0, "y": 132 },
+        "content_height": 568,
+        "zones": [
+          {
+            "id": "S03_CTX_BAR",
+            "label": "Context Bar",
+            "x": 0, "y": 132,
+            "width": 1288, "height": 36,
+            "layout": "flex-row justify-between px-16",
+            "children": [
+              { "id": "S03_CRUMB", "content": "Diagnostic Ladder › L1 · OTIF Rate › Network" },
+              { "id": "S03_FW",    "content": "FW08 · Mon Feb 17, 2026 · All Sites · WTD" }
+            ]
+          },
+          {
+            "id": "S03_BODY",
+            "label": "Two-Column Layout",
+            "x": 0, "y": 168,
+            "width": 1288,
+            "height": 532,
+            "layout": "grid grid-cols-[176px_1fr]",
+            "children": [
+              {
+                "id": "S03_SIDEBAR",
+                "label": "KPI Navigator Sidebar",
+                "x": 0, "y": 168,
+                "width": 176, "height": 532,
+                "background": "#FFFFFF",
+                "border_right": { "color": "#E8E8E8", "width": 1 },
+                "padding": "14px 0",
+                "children": [
+                  { "id": "S03_NAV_HEAD",   "x": 16, "y": 182, "content": "KPI Navigator", "font_size": 12, "font_weight": 600 },
+                  { "id": "S03_L1_LABEL",   "x": 16, "y": 202, "content": "L1 · OUTCOME",  "typography": "section_label" },
+                  { "id": "S03_L1_OTIF",    "x": 0,  "y": 218, "width": 176, "content": "OTIF Rate",      "status_dot": "red",    "active": true },
+                  { "id": "S03_L2_LABEL",   "x": 16, "y": 246, "content": "L2 · DRIVERS",  "typography": "section_label" },
+                  { "id": "S03_L2_OT",      "x": 0,  "y": 262, "width": 176, "content": "On-Time Rate",   "status_dot": "amber" },
+                  { "id": "S03_L2_IF",      "x": 0,  "y": 284, "width": 176, "content": "In-Full Rate",   "status_dot": "green" },
+                  { "id": "S03_L2_ACC",     "x": 0,  "y": 306, "width": 176, "content": "Order Accuracy", "status_dot": "red" },
+                  { "id": "S03_L3_LABEL",   "x": 16, "y": 334, "content": "L3 · DIAGNOSTICS", "typography": "section_label" },
+                  { "id": "S03_L3_WAVE",    "x": 0,  "y": 350, "width": 176, "content": "Wave Adherence",  "status_dot": "amber" },
+                  { "id": "S03_L3_FCST",    "x": 0,  "y": 372, "width": 176, "content": "Forecast Variance","status_dot": "red" },
+                  { "id": "S03_L3_PICK",    "x": 0,  "y": 394, "width": 176, "content": "Pick Accuracy",   "status_dot": "green" },
+                  { "id": "S03_L4_LABEL",   "x": 16, "y": 422, "content": "L4 · FLOOR ACTIONS", "typography": "section_label" },
+                  { "id": "S03_L4_LABOR",   "x": 0,  "y": 438, "width": 176, "content": "Labor Allocation","status_dot": "red" },
+                  { "id": "S03_L4_SLOT",    "x": 0,  "y": 460, "width": 176, "content": "Slot Compliance", "status_dot": "amber" },
+                  { "id": "S03_L4_CARRIER", "x": 0,  "y": 482, "width": 176, "content": "Carrier Pickup",  "status_dot": "green" }
+                ],
+                "nav_item_style": {
+                  "height": 28, "padding": "6px 16px",
+                  "active": { "border_left": { "width": 2, "color": "#111111" }, "padding_left": 14, "background": "#F8F7F5", "font_weight": 600 },
+                  "inactive": { "color": "ink_50" },
+                  "status_dot": { "width": 7, "height": 7, "border_radius": "50%", "float": "right" }
+                }
+              },
+              {
+                "id": "S03_MAIN",
+                "label": "Main Content Area",
+                "x": 176, "y": 168,
+                "width": 1112, "height": 532,
+                "background": "#FAFAFA",
+                "padding": 16,
+                "children": [
+                  {
+                    "id": "S03_HERO_CARD",
+                    "label": "L1 OTIF Rate Hero",
+                    "x": 192, "y": 184,
+                    "width": 1080, "height": 120,
+                    "background": "#FFFFFF",
+                    "border": { "color": "#E8E8E8", "width": 1 },
+                    "border_radius": 4,
+                    "padding": "14px 18px",
+                    "children": [
+                      { "id": "S03_HERO_LABEL", "content": "L1 · OTIF RATE · WTD", "typography": "kpi_label" },
+                      { "id": "S03_HERO_VAL",   "content": "91.2%", "font_size": 38, "color": "red", "font_family": "IBM Plex Mono" },
+                      { "id": "S03_HERO_META",  "content": "Target 95.0% · Gap −3.8pp · 94,816 orders\nvs LY FW08 (Mon Feb 19, 2025): ▼ −1.2pp (was 92.4%)" },
+                      {
+                        "id": "S03_TREND_BLOCKS",
+                        "type": "trend_blocks",
+                        "x_anchor": "right", "x_offset": -160,
+                        "width": 336, "height": 18,
+                        "blocks": 12, "gap": 3,
+                        "colors": ["red","neutral","neutral","green","green","neutral","red","red","red","red","red","black"]
+                      },
+                      { "id": "S03_TREND_LABEL", "x_anchor": "right", "x_offset": -18, "content": "12-WEEK TREND\n4-week decline", "align": "right", "color": "amber" }
+                    ]
+                  },
+                  {
+                    "id": "S03_WHY_LABEL",
+                    "x": 192, "y": 320,
+                    "content": "WHY IS OTIF BELOW TARGET?",
+                    "typography": "section_label",
+                    "color": "ink_50"
+                  },
+                  {
+                    "id": "S03_DRIVER_CARDS",
+                    "label": "2×2 Driver Card Grid",
+                    "x": 192, "y": 344,
+                    "width": 1080, "height": 340,
+                    "layout": "grid grid-cols-2 gap-12",
+                    "cards": [
+                      {
+                        "id": "S03_CARD_OT",
+                        "label": "On-Time Rate",
+                        "sub_label": "L2 · Primary gap contributor",
+                        "value": "93.4%", "value_color": "red",
+                        "ly_delta": "LY ▼ −0.8",
+                        "bar_color": "red",
+                        "narrative": "1.6pp below target. Wave adherence and labor gaps at MIS, BRM identified as upstream drivers. Accounts for ~40% of OTIF gap.",
+                        "drill_link": "→ Drill to On-Time diagnostics (L3)"
+                      },
+                      {
+                        "id": "S03_CARD_ACC",
+                        "label": "Order Accuracy",
+                        "sub_label": "L2 · Secondary contributor",
+                        "value": "89.4%", "value_color": "red",
+                        "ly_delta": "LY ▼ −2.1",
+                        "bar_color": "red",
+                        "narrative": "9.6pp below target. Pick/pack errors concentrated in DC6 Zone B. Slot compliance flagged at L4. Notably worse than LY.",
+                        "drill_link": "→ Drill to accuracy diagnostics (L3)"
+                      },
+                      {
+                        "id": "S03_CARD_IF",
+                        "label": "In-Full Rate",
+                        "sub_label": "L2 · On target · positive vs LY",
+                        "value": "97.1%", "value_color": "green",
+                        "ly_delta": "LY ▲ +0.4",
+                        "bar_color": "green",
+                        "narrative": "2.1pp above target and improving vs LY. Inventory availability strong network-wide. Not a driver this week.",
+                        "drill_link": "→ View in full detail"
+                      },
+                      {
+                        "id": "S03_CARD_FCST",
+                        "label": "Forecast Variance",
+                        "sub_label": "L3 · Context / accountability signal",
+                        "value": "+13%", "value_color": "red",
+                        "ly_delta": "LY was +7%",
+                        "bar_color": "red",
+                        "narrative": "Exceeds ±10% tolerance — Planning accountability applies. Variance significantly worse than LY same week. Volume surge explains wave misses.",
+                        "drill_link": "→ View forecast variance detail"
+                      }
+                    ],
+                    "card_style": {
+                      "background": "#FFFFFF",
+                      "border": { "color": "#E8E8E8", "width": 1 },
+                      "border_radius": 4,
+                      "padding": "12px 16px",
+                      "bar": { "height": 2, "track_color": "#F2F2F2", "margin": "6px 0" }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      {
+        "id": "SCREEN_04",
+        "name": "Control Tower",
+        "filename": "04_Control_Tower.png",
+        "canvas_position": { "x": 1348, "y": 984 },
+        "artboard": { "width": 1288, "height": 532 },
+        "active_tab": "TAB_CONTROL",
+        "content_origin": { "x": 0, "y": 132 },
+        "content_height": 400,
+        "zones": [
+          {
+            "id": "S04_CTX_BAR",
+            "x": 0, "y": 132, "width": 1288, "height": 36,
+            "layout": "flex-row justify-between px-16",
+            "children": [
+              { "id": "S04_CRUMB", "content": "Control Tower · All Sites · Real-time" },
+              { "id": "S04_FW",    "content": "FW08 · Mon Feb 17, 2026 · Hourly refresh · 6:14 AM" }
+            ]
+          },
+          {
+            "id": "S04_KPI_ROW",
+            "label": "Control Tower KPI Row",
+            "x": 0, "y": 168,
+            "width": 1288, "height": 80,
+            "background": "#FFFFFF",
+            "border_bottom": { "color": "#E8E8E8", "width": 1 },
+            "layout": "flex-row divide-x",
+            "kpi_blocks": [
+              { "id": "S04_KPI_OTIF", "label": "OTIF · WTD",      "value": "91.2%", "value_color": "red",   "sub1": "Target 95.0% ▼ −3.8pp", "sub2": "vs LY ▼ −1.2pp", "width": 258 },
+              { "id": "S04_KPI_OT",   "label": "ON-TIME",          "value": "93.4%", "value_color": "amber", "sub1": "▼ −1.6pp",              "sub2": "vs LY ▼ −0.8",   "width": 258 },
+              { "id": "S04_KPI_IF",   "label": "IN-FULL",          "value": "97.1%", "value_color": "green", "sub1": "▲ +2.1pp",              "sub2": "vs LY ▲ +0.4",   "width": 258 },
+              { "id": "S04_KPI_ACC",  "label": "ORDER ACCURACY",   "value": "89.4%", "value_color": "red",   "sub1": "▼ −9.6pp",              "sub2": "vs LY ▼ −2.1",   "width": 258 },
+              { "id": "S04_KPI_EXC",  "label": "EXCEPTIONS",       "value": "22",    "value_color": "red",   "sub1": "All sites",             "sub2": "vs LY was 17",   "width": 256 }
+            ]
+          },
+          {
+            "id": "S04_THREE_COL",
+            "label": "L2 / L3 / L4 Three-Column Layout",
+            "x": 0, "y": 248,
+            "width": 1288, "height": 284,
+            "background": "#FAFAFA",
+            "layout": "grid grid-cols-3 gap-0 divide-x",
+            "columns": [
+              {
+                "id": "S04_L2_COL",
+                "label": "L2 — Drivers",
+                "header": { "label": "L2 — Drivers", "action": "Why did OTIF fail?" },
+                "width": 429,
+                "rows": [
+                  { "label": "Order Accuracy Rate",    "sub": "Pick/pack error contributor",    "value": "89.4%",  "value_color": "red",   "ly": "LY ▼ −2.1" },
+                  { "label": "On-Time Shipment Rate",  "sub": "8:30 AM manifest cutoff",        "value": "93.4%",  "value_color": "amber", "ly": "LY ▼ −0.8" },
+                  { "label": "In-Full Rate",           "sub": "Units shipped vs ordered",        "value": "97.1%",  "value_color": "green", "ly": "LY ▲ +0.4" },
+                  { "label": "Carrier Tender Accept",  "sub": "Carrier compliance rate",         "value": "93.8%",  "value_color": "amber", "ly": "LY ▼ −0.6" }
+                ]
+              },
+              {
+                "id": "S04_L3_COL",
+                "label": "L3 — Diagnostics",
+                "header": { "label": "L3 — Diagnostics", "action": "Root cause signals" },
+                "width": 429,
+                "rows": [
+                  { "label": "Forecast Variance",   "sub": "Plan vs actual · Planning acct.",   "value": "+13%",       "value_color": "red",   "ly": "LY was +7%" },
+                  { "label": "Wave Adherence Rate", "sub": "Waves released on schedule",         "value": "74%",        "value_color": "red",   "ly": "LY ▼ −6pp" },
+                  { "label": "Units Per Hour (Pick)","sub": "vs labor standard 100 UPH",         "value": "91 UPH",     "value_color": "amber", "ly": "LY 95 UPH" },
+                  { "label": "Pick Accuracy",       "sub": "Unit-level error rate",              "value": "99.2%",      "value_color": "green", "ly": "LY ▲ +8.1" }
+                ]
+              },
+              {
+                "id": "S04_L4_COL",
+                "label": "L4 — Floor Actions",
+                "header": { "label": "L4 — Floor Actions", "action": "Physical DC actions" },
+                "width": 430,
+                "rows": [
+                  { "label": "Slot Compliance",          "sub": "Pick location adherence",       "value": "77%",    "value_color": "red",   "ly": "LY was 80%" },
+                  { "label": "Labor Allocation",         "sub": "Planned vs actual headcount",   "value": "−16 HC", "value_color": "red",   "ly": "LY −8 HC" },
+                  { "label": "Outbound Sort Accuracy",   "sub": "Parcel divert rate",            "value": "97.4%",  "value_color": "green", "ly": "LY flat" },
+                  { "label": "Carrier Pickup Compliance","sub": "On-time door arrival",          "value": "95%",    "value_color": "green", "ly": "LY ▲ +1pp" }
+                ]
+              }
+            ],
+            "column_style": {
+              "header": {
+                "height": 32, "padding": "8px 16px",
+                "label_font_weight": 600, "label_font_size": 12,
+                "action_font_size": 10, "action_color": "blue",
+                "border_bottom": { "color": "#E8E8E8", "width": 1 }
+              },
+              "row": {
+                "height": 52, "padding": "10px 16px",
+                "border_left": { "width": 2, "color": "status_color" },
+                "label_font_size": 12, "label_font_weight": 500,
+                "sub_font_size": 10, "sub_color": "ink_50",
+                "value_font_size": 18, "value_font_family": "IBM Plex Mono",
+                "ly_font_size": 10, "ly_color": "ink_50",
+                "border_bottom": { "color": "#F2F2F2", "width": 1 }
+              }
+            }
+          }
+        ]
+      },
+
+      {
+        "id": "SCREEN_05A",
+        "name": "Site Detail (v1)",
+        "filename": "05_Site_Detail.png",
+        "canvas_position": { "x": 0, "y": 1968 },
+        "artboard": { "width": 1232, "height": 588 },
+        "active_tab": "TAB_NETWORK",
+        "notes": "Original site detail; narrower viewport. Use v02 or v03 as canonical.",
+        "content_origin": { "x": 0, "y": 132 }
+      },
+      {
+        "id": "SCREEN_05B",
+        "name": "Site Detail (v2 — canonical)",
+        "filename": "05_Site_Detailv02.png",
+        "canvas_position": { "x": 1348, "y": 1968 },
+        "artboard": { "width": 1540, "height": 728 },
+        "active_tab": "TAB_NETWORK",
+        "content_origin": { "x": 0, "y": 132 },
+        "content_height": 596,
+        "zones": [
+          {
+            "id": "S05_CTX_BAR",
+            "x": 0, "y": 132, "width": 1540, "height": 36,
+            "layout": "flex-row justify-between px-16",
+            "children": [
+              { "id": "S05_CRUMB",    "content": "Network › DC6 › Overview" },
+              { "id": "S05_BACK_BTN","content": "← Back to Network", "button_style": "ghost" }
+            ]
+          },
+          {
+            "id": "S05_SITE_HERO",
+            "label": "Site Hero",
+            "x": 0, "y": 168,
+            "width": 1540, "height": 80,
+            "background": "#FFFFFF",
+            "border_bottom": { "color": "#E8E8E8", "width": 1 },
+            "padding": "16px 20px",
+            "layout": "flex-row justify-between items-start",
+            "children": [
+              {
+                "id": "S05_SITE_ID_BLOCK",
+                "children": [
+                  { "id": "S05_SITE_ID",   "content": "DC6",             "font_size": 10, "color": "ink_50" },
+                  { "id": "S05_SITE_NAME", "content": "DC6",             "font_size": 28, "font_weight": 300 },
+                  { "id": "S05_SITE_SUB",  "content": "Distribution Center 5", "font_size": 11, "color": "ink_50" }
+                ]
+              },
+              {
+                "id": "S05_OTIF_BLOCK",
+                "align": "right",
+                "children": [
+                  { "id": "S05_OTIF_LABEL", "content": "OTIF · WTD",    "typography": "kpi_label" },
+                  { "id": "S05_OTIF_VAL",   "content": "88.1%",         "font_size": 38, "color": "red", "font_family": "IBM Plex Mono" },
+                  { "id": "S05_OTIF_TGT",   "content": "Target 95.0% · Gap −6.9pp\nvs LY FW08: ▼ −2.8pp", "font_size": 10, "color": "ink_50" }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "S05_L2_STRIP",
+            "label": "L2 Metrics Strip",
+            "x": 0, "y": 248,
+            "width": 1540, "height": 96,
+            "background": "#FFFFFF",
+            "border_bottom": { "color": "#E8E8E8", "width": 1 },
+            "layout": "flex-row divide-x",
+            "metrics": [
+              { "id": "S05_OT",   "label": "ON-TIME RATE",      "value": "91.4%", "color": "amber", "bar": { "pct": 91.4, "color": "amber" }, "target": "target 95.0% · −3.6pp", "ly": "vs LY ▼ −1.1pp", "width": 385 },
+              { "id": "S05_IF",   "label": "IN-FULL RATE",      "value": "96.1%", "color": "green", "bar": { "pct": 96.1, "color": "green" }, "target": "target 95.0% · +1.1pp", "ly": "vs LY ▲ +0.3pp", "width": 385 },
+              { "id": "S05_ACC",  "label": "ORDER ACCURACY",    "value": "88.9%", "color": "red",   "bar": { "pct": 88.9, "color": "red"   }, "target": "target 99.0% · −10.1pp","ly": "vs LY ▼ −2.4pp", "width": 385 },
+              { "id": "S05_FCST", "label": "FORECAST VARIANCE", "value": "+18%",  "color": "red",   "bar": { "pct": 55,   "color": "red"   }, "target": "tolerance ±10% · Planning acct.", "ly": "vs LY worse (+6pp)", "width": 385 }
+            ]
+          },
+          {
+            "id": "S05_DIAG_COLS",
+            "label": "L3 / L4 Two-Column Layout",
+            "x": 0, "y": 344,
+            "width": 1540, "height": 384,
+            "layout": "grid grid-cols-2 gap-0 divide-x",
+            "columns": [
+              {
+                "id": "S05_L3",
+                "label": "L3 — Diagnostic Signals",
+                "header": "L3 — DIAGNOSTIC SIGNALS",
+                "width": 770,
+                "rows": [
+                  { "label": "Forecast Variance",    "sub": "Plan vs actual · Planning acct.", "value": "+18%",   "value_color": "red",   "ly": "LY +12%" },
+                  { "label": "Wave Adherence",       "sub": "2 of 7 waves missed cutoff",      "value": "71%",    "value_color": "red",   "ly": "LY 79%" },
+                  { "label": "Units Per Hour (Pick)","sub": "vs labor standard 100 UPH",       "value": "88 UPH", "value_color": "amber", "ly": "LY 94 UPH" },
+                  { "label": "Pick Accuracy",        "sub": "Unit-level error rate",           "value": "99.3%",  "value_color": "green", "ly": "LY 99.1%" }
+                ]
+              },
+              {
+                "id": "S05_L4",
+                "label": "L4 — Floor Action Signals",
+                "header": "L4 — FLOOR ACTION SIGNALS",
+                "width": 770,
+                "rows": [
+                  { "label": "Slot Compliance",          "sub": "Pick location adherence · Zone B", "value": "76%",    "value_color": "red",   "ly": "LY 88%" },
+                  { "label": "Labor Allocation",         "sub": "Planned vs actual headcount",      "value": "−14 HC", "value_color": "red",   "ly": "LY −4 HC" },
+                  { "label": "Outbound Sort Accuracy",   "sub": "Parcel divert rate",               "value": "97.1%",  "value_color": "green", "ly": "LY 97.4%" },
+                  { "label": "Carrier Pickup Compliance","sub": "On-time door arrival",             "value": "96%",    "value_color": "green", "ly": "LY 95%" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SCREEN_05C",
+        "name": "Site Detail (v3)",
+        "filename": "05_Site_Detailv03.png",
+        "canvas_position": { "x": 2948, "y": 1968 },
+        "artboard": { "width": 1568, "height": 728 },
+        "active_tab": "TAB_NETWORK",
+        "notes": "Variant of v2 — minor layout differences, wider viewport. Use for comparison.",
+        "content_origin": { "x": 0, "y": 132 }
+      },
+
+      {
+        "id": "SCREEN_06",
+        "name": "Exception Grid",
+        "filename": "06_Exceptions_Grid.png",
+        "canvas_position": { "x": 0, "y": 2756 },
+        "artboard": { "width": 1568, "height": 756 },
+        "active_tab": "TAB_EXCEPTIONS",
+        "content_origin": { "x": 0, "y": 132 },
+        "content_height": 624,
+        "zones": [
+          {
+            "id": "S06_CTX_BAR",
+            "x": 0, "y": 132, "width": 1568, "height": 36,
+            "layout": "flex-row justify-between px-16",
+            "children": [
+              { "id": "S06_CRUMB", "content": "Exception Grid · All Sites · All Owners" },
+              { "id": "S06_FW",    "content": "FW08 · Mon Feb 17, 2026" }
+            ]
+          },
+          {
+            "id": "S06_SUMMARY_ROW",
+            "label": "Exception Summary Row",
+            "x": 0, "y": 168,
+            "width": 1568, "height": 80,
+            "background": "#FFFFFF",
+            "border_bottom": { "color": "#E8E8E8", "width": 1 },
+            "padding": "12px 20px",
+            "layout": "flex-row items-center gap-32",
+            "children": [
+              {
+                "id": "S06_OTIF_PILL",
+                "children": [
+                  { "content": "OTIF · WTD",  "typography": "kpi_label" },
+                  { "content": "91.2%",        "font_size": 28, "color": "red", "font_family": "IBM Plex Mono" },
+                  { "content": "vs LY FW08: ▼ −1.2pp", "font_size": 10 }
+                ]
+              },
+              {
+                "id": "S06_DONUT_ROW",
+                "label": "5 Donut Charts",
+                "layout": "flex-row gap-16",
+                "donuts": [
+                  { "label": "On-Time",  "value": "93%", "color": "amber", "size": 56 },
+                  { "label": "In-Full",  "value": "97%", "color": "green", "size": 56 },
+                  { "label": "Accuracy", "value": "89%", "color": "red",   "size": 56 },
+                  { "label": "Wave Adh.","value": "74%", "color": "red",   "size": 56 },
+                  { "label": "Fcst Var.","value": "+13%","color": "amber", "size": 56 }
+                ]
+              },
+              {
+                "id": "S06_EXC_COUNT",
+                "x_anchor": "right",
+                "children": [
+                  { "content": "EXCEPTIONS",       "typography": "kpi_label" },
+                  { "content": "22",               "font_size": 28, "color": "red", "font_family": "IBM Plex Mono" },
+                  { "content": "vs LY: was 17",    "font_size": 10 }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "S06_FILTER_BAR",
+            "label": "Filter Bar",
+            "x": 0, "y": 248,
+            "width": 1568, "height": 44,
+            "background": "#FFFFFF",
+            "border_bottom": { "color": "#E8E8E8", "width": 1 },
+            "padding": "0 16px",
+            "layout": "flex-row items-center gap-24",
+            "filter_groups": [
+              { "id": "S06_F_OWNER", "label": "Owner:", "options": ["All","DC Ops","Planning","Carrier"], "active": "All" },
+              { "id": "S06_F_LEVEL", "label": "Level:", "options": ["All","L2","L3","L4"], "active": "All" },
+              { "id": "S06_F_SITE",  "label": "Site:",  "options": ["All","DC6","DC5","DC7","DC8"], "active": "All" }
+            ],
+            "sort_label": { "x_anchor": "right", "content": "Sorted by OTIF impact ↓" }
+          },
+          {
+            "id": "S06_TABLE",
+            "label": "Exception Table",
+            "x": 0, "y": 292,
+            "width": 1568, "height": 464,
+            "background": "#FFFFFF",
+            "children": [
+              {
+                "id": "S06_TABLE_HEADER",
+                "x": 0, "y": 292,
+                "width": 1568, "height": 28,
+                "background": "#FAFAFA",
+                "border_bottom": { "color": "#E8E8E8", "width": 1 },
+                "columns": [
+                  { "id": "COL_LEVEL",  "label": "LEVEL",       "x": 16,   "width": 50 },
+                  { "id": "COL_STATUS", "label": "STATUS",       "x": 66,   "width": 90 },
+                  { "id": "COL_DESC",   "label": "EXCEPTION",    "x": 156,  "width": 900 },
+                  { "id": "COL_ACTUAL", "label": "ACTUAL",       "x": 1056, "width": 80,  "align": "right" },
+                  { "id": "COL_TARGET", "label": "TARGET",       "x": 1136, "width": 80,  "align": "right" },
+                  { "id": "COL_IMPACT", "label": "OTIF IMPACT",  "x": 1216, "width": 140, "align": "right" },
+                  { "id": "COL_OWNER",  "label": "OWNER",        "x": 1356, "width": 100, "align": "right" }
+                ],
+                "column_style": { "typography": "kpi_label", "color": "ink_50" }
+              },
+              {
+                "id": "S06_TABLE_ROWS",
+                "x": 0, "y": 320,
+                "row_height": 48,
+                "border_left_indicator": { "width": 3, "color": "status_color" },
+                "rows": [
+                  { "level": "L3", "status": "BREACH",  "exception": "Forecast Variance — DC6 Zones 1–4",       "actual": "+19%",   "target": "±10%",   "impact": "High", "owner": "Planning" },
+                  { "level": "L2", "status": "BREACH",  "exception": "Order Accuracy — DC6 Shift 1 / Zone B",   "actual": "87.4%",  "target": "99.0%",  "impact": "High", "owner": "DC Ops" },
+                  { "level": "L2", "status": "BREACH",  "exception": "OTIF — DC8 3PL All Carriers",             "actual": "84.2%",  "target": "95.0%",  "impact": "High", "owner": "Carrier" },
+                  { "level": "L4", "status": "BREACH",  "exception": "Slot Compliance — DC6 Zones A & B",       "actual": "74%",    "target": "95%",    "impact": "High", "owner": "DC Ops" },
+                  { "level": "L3", "status": "AT RISK", "exception": "Wave Adherence — DC5 Waves 3 & 5",        "actual": "71%",    "target": "90%",    "impact": "Med",  "owner": "DC Ops" },
+                  { "level": "L3", "status": "AT RISK", "exception": "Forecast Variance — DC5",                 "actual": "+12%",   "target": "±10%",   "impact": "Med",  "owner": "Planning" },
+                  { "level": "L2", "status": "AT RISK", "exception": "On-Time Rate — DC7 3PL All Routes",       "actual": "91.6%",  "target": "95.0%",  "impact": "Med",  "owner": "Carrier" },
+                  { "level": "L4", "status": "AT RISK", "exception": "Labor Allocation — DC6 Shift 2 Pack",     "actual": "−14 HC", "target": "plan",   "impact": "Med",  "owner": "DC Ops" }
+                ],
+                "status_styles": {
+                  "BREACH":  { "badge_bg": "#FDF2F1", "badge_color": "#C0392B", "border_color": "#C0392B" },
+                  "AT RISK": { "badge_bg": "#FEFBF0", "badge_color": "#B45309", "border_color": "#B45309" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+
+      {
+        "id": "SCREEN_07",
+        "name": "Diagnostic Ladder Detail (Units Per Carton)",
+        "filename": "07_Diagnostic_Ladder_Detail.png",
+        "canvas_position": { "x": 1628, "y": 2756 },
+        "artboard": { "width": 1288, "height": 952 },
+        "active_tab": "TAB_DIAGNOSTIC",
+        "content_origin": { "x": 0, "y": 132 },
+        "content_height": 820,
+        "notes": "This is the Diagnostic Ladder Detail view showing Cost Pyramid > Units Per Carton. Built from 03-OTIF-Diagnostic_Ladder-v2.html",
+        "zones": [
+          {
+            "id": "S07_CTX_BAR",
+            "x": 0, "y": 132, "width": 1288, "height": 36,
+            "layout": "flex-row justify-between px-16",
+            "children": [
+              { "id": "S07_CRUMB", "content": "Diagnostic Ladder › Cost Pyramid › Outbound Units Per Carton › All Sites" },
+              { "id": "S07_FW",    "content": "FW09 · Mon Feb 17, 2026 · WTD" }
+            ]
+          },
+          {
+            "id": "S07_BODY",
+            "x": 0, "y": 168,
+            "width": 1288, "height": 784,
+            "layout": "grid grid-cols-[190px_1fr]",
+            "children": [
+              {
+                "id": "S07_SIDEBAR",
+                "width": 190, "height": 784,
+                "background": "#FFFFFF",
+                "border_right": { "color": "#E0DDD8", "width": 1 },
+                "nav_sections": [
+                  { "label": "L1 — OUTCOME",     "items": [{ "label": "OTIF Rate",         "dot": "red" }] },
+                  { "label": "L2 — DRIVERS",     "items": [{ "label": "On-Time Rate", "dot": "red" }, { "label": "In-Full Rate", "dot": "green" }, { "label": "Order Accuracy", "dot": "red" }] },
+                  { "label": "COST PYRAMID",     "items": [{ "label": "Units Per Carton", "dot": "green", "active": true }, { "label": "Cost Per Unit", "dot": "amber" }] },
+                  { "label": "L3 — DIAGNOSTICS", "items": [{ "label": "Wave Adherence",  "dot": "red" }, { "label": "Forecast Variance", "dot": "red" }, { "label": "Pick Accuracy", "dot": "green" }] },
+                  { "label": "L4 — FLOOR ACTIONS","items": [{ "label": "Labor Allocation","dot": "red" }, { "label": "Slot Compliance", "dot": "amber" }, { "label": "Carrier Pickup", "dot": "green" }] }
+                ]
+              },
+              {
+                "id": "S07_MAIN",
+                "x": 190, "y": 168,
+                "width": 1098, "height": 784,
+                "background": "#F0EFED",
+                "padding": 14,
+                "children": [
+                  {
+                    "id": "S07_PERIOD_TABS",
+                    "label": "Period Tab Bar",
+                    "x": 204, "y": 182,
+                    "height": 36,
+                    "background": "#FFFFFF",
+                    "border": { "color": "#E0DDD8", "width": 1 },
+                    "border_radius": 4,
+                    "tabs": ["WTD (active)", "MTD", "QTD", "YTD (disabled)", "YTD coming soon"]
+                  },
+                  {
+                    "id": "S07_HERO_CARD",
+                    "label": "Network UPC Hero",
+                    "x": 204, "y": 230,
+                    "width": 1070, "height": 100,
+                    "background": "#FFFFFF",
+                    "border": { "color": "#E0DDD8", "width": 1 },
+                    "border_radius": 4,
+                    "layout": "flex-row items-start gap-24 px-18 py-14",
+                    "children": [
+                      {
+                        "id": "S07_UPC_MAIN",
+                        "children": [
+                          { "content": "NETWORK UPC · WTD", "typography": "kpi_label" },
+                          { "content": "18.9", "font_size": 38, "color": "green", "font_family": "IBM Plex Mono" },
+                          { "content": "Target 18.5 · +0.4 above", "font_size": 11 },
+                          { "content": "vs LY: ▲ +0.4 (was 18.5)", "font_size": 11, "color": "green" }
+                        ]
+                      },
+                      { "id": "S07_SEP_1", "type": "separator" },
+                      { "id": "S07_CARTONS", "label": "CARTONS",        "value": "42,800", "delta": "▼ −3.1% LY" },
+                      { "id": "S07_UNITS",   "label": "UNITS OUT",       "value": "809K",   "delta": "▲ +1.2% LY" },
+                      { "id": "S07_SITES",   "label": "SITES ON TARGET", "value": "5 / 8",  "sub": "3 below · incl. 1 3PL" },
+                      { "id": "S07_SINGLEUNIT","label":"SINGLE-UNIT RATE","value": "18%",   "delta": "▲ +2pp LY · dilutive", "color": "red" },
+                      {
+                        "id": "S07_TREND_MINI",
+                        "type": "trend_blocks_mini",
+                        "x_anchor": "right", "width": 140, "height": 20,
+                        "blocks": 12, "label": "12-WEEK TREND"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "S07_FEEDS_INTO",
+                    "label": "Feeds Into Banner",
+                    "x": 204, "y": 342,
+                    "width": 1070, "height": 32,
+                    "background": "#F5F4F0",
+                    "border": { "color": "#E0DDD8", "width": 1 },
+                    "border_radius": 4,
+                    "content": "↑ FEEDS INTO  Cost per unit shipped $1.84 · target $1.75 · above target     Carton spend (network) $78.8K WTD · LY $74.2K · ▲ +6%"
+                  },
+                  {
+                    "id": "S07_TREND_CHART",
+                    "label": "12-week Line Chart",
+                    "x": 204, "y": 386,
+                    "width": 1070, "height": 200,
+                    "background": "#FFFFFF",
+                    "border": { "color": "#E0DDD8", "width": 1 },
+                    "border_radius": 4,
+                    "chart": {
+                      "type": "line",
+                      "title": "12-week trend — units per carton",
+                      "subtitle": "Network · actual vs target vs LY same week",
+                      "legend": ["Actual", "Target 18.5", "LY same week"],
+                      "x_axis": "12 weeks",
+                      "y_axis": "auto-range ~17–20"
+                    }
+                  },
+                  {
+                    "id": "S07_SITE_TABLE",
+                    "label": "All Sites Table",
+                    "x": 204, "y": 598,
+                    "width": 1070, "height": 340,
+                    "background": "#FFFFFF",
+                    "border": { "color": "#E0DDD8", "width": 1 },
+                    "border_radius": 4,
+                    "header": {
+                      "title": "All sites — units per carton · WTD",
+                      "subtitle": "Sorted by gap to target · click any row to drill into site detail"
+                    },
+                    "columns": ["SITE", "STATUS", "UPC", "VS TARGET 18.5 (bar)", "GAP", "VS LY", "CARTONS WTD", "4-WK"],
+                    "rows": [
+                      { "site": "DC1", "status": "On Target", "upc": 20.4, "gap": "+1.9", "vs_ly": "▲ +1.1", "cartons": "5,840" },
+                      { "site": "DC2", "status": "On Target", "upc": 19.6, "gap": "+1.1", "vs_ly": "▲ +0.8", "cartons": "6,120" },
+                      { "site": "DC3", "status": "On Target", "upc": 19.1, "gap": "+0.6", "vs_ly": "= flat",  "cartons": "5,210" },
+                      { "site": "DC4", "status": "On Target", "upc": 18.7, "gap": "+0.2", "vs_ly": "▲ +0.3", "cartons": "4,980" },
+                      { "site": "DC5", "status": "At Risk",   "upc": 18.1, "gap": "−0.4", "vs_ly": "▼ −0.6", "cartons": "5,430" },
+                      { "site": "DC6", "status": "Breach",    "upc": 16.8, "gap": "−1.7", "vs_ly": "▼ −1.2", "cartons": "7,640" },
+                      { "site": "DC7", "status": "At Risk",   "upc": 17.9, "gap": "−0.6", "vs_ly": "— est.", "cartons": "6,890", "flag": "3PL" },
+                      { "site": "DC8", "status": "Breach",    "upc": 15.2, "gap": "−3.3", "vs_ly": "— est.", "cartons": "6,690", "flag": "3PL" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+
+    "canvas_layout_map": {
+      "description": "Suggested artboard positions on Figma canvas (60px gap between artboards)",
+      "rows": [
+        {
+          "row": 1,
+          "y": 0,
+          "screens": ["SCREEN_01 @ x=0", "SCREEN_02 @ x=1348"]
+        },
+        {
+          "row": 2,
+          "y": 984,
+          "screens": ["SCREEN_03 @ x=0", "SCREEN_04 @ x=1348"]
+        },
+        {
+          "row": 3,
+          "y": 1968,
+          "screens": ["SCREEN_05A @ x=0", "SCREEN_05B @ x=1348", "SCREEN_05C @ x=2948"]
+        },
+        {
+          "row": 4,
+          "y": 2756,
+          "screens": ["SCREEN_06 @ x=0", "SCREEN_07 @ x=1628"]
+        }
+      ]
+    },
+
+    "figma_import_notes": {
+      "recommended_plugin": "Figma Tokens (tokens.studio) or custom REST API script",
+      "frame_naming_convention": "[SCREEN_ID] Screen Name",
+      "component_hierarchy": [
+        "🖥 OTIF Dashboard (Page)",
+        "  📐 Shared / Chrome (Component Set)",
+        "    Global Nav Bar",
+        "    KPI Summary Strip",
+        "    Page Navigation Tabs",
+        "  📦 Components",
+        "    Site Card",
+        "    KPI Block",
+        "    Trend Blocks",
+        "    Status Badge",
+        "    Donut Chart",
+        "    Horizontal Bar Row",
+        "    Metric Row (Control Tower / Site Detail)",
+        "  🖼 Screens",
+        "    01 Network Overview",
+        "    02 Executive Overview",
+        "    03 Diagnostic Ladder",
+        "    04 Control Tower",
+        "    05A Site Detail v1",
+        "    05B Site Detail v2 (canonical)",
+        "    05C Site Detail v3",
+        "    06 Exception Grid",
+        "    07 Diagnostic Ladder Detail"
+      ],
+      "grid_settings": {
+        "layout_grid": { "type": "column", "count": 12, "gutter": 12, "margin": 20 },
+        "row_grid":    { "type": "row",    "height": 8,  "gutter": 0, "offset": 0 }
+      },
+      "export_steps": [
+        "1. Install 'Figma Tokens' plugin",
+        "2. Import design_tokens block as token set",
+        "3. Create shared_chrome components first",
+        "4. Build each screen frame using canvas_position coordinates",
+        "5. Apply layout grid to all frames (12-col, 20px margin, 12px gutter)",
+        "6. Use artboard dimensions from each screen's 'artboard' property",
+        "7. Reference PNG files as fill images for visual reference layers"
+      ]
+    }
+  }
+}

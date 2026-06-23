@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--white:#ffffff;--off:#fafafa;--rule:#e8e8e8;--rule-light:#f2f2f2;--ink:#111111;--ink2:#444444;--ink3:#888888;--ink4:#bbbbbb;--red:#c0392b;--red-bg:#fdf2f1;--amber:#b45309;--amber-bg:#fefbf0;--green:#1a6b3c;--green-bg:#f0faf4;--blue:#1a4db5;--blue-bg:#f0f4fd;--canvas:#ebebeb}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans",sans-serif;background:var(--canvas);color:var(--ink);min-height:100vh;padding:20px;line-height:1.4;font-size:13px}
+.shell{max-width:1240px;margin:0 auto;background:var(--white);border:1px solid var(--rule);box-shadow:0 1px 3px rgba(0,0,0,.06),0 8px 32px rgba(0,0,0,.05)}
+.gb-top{background:var(--off);border-bottom:1px solid var(--rule-light);padding:0 20px;height:30px;display:flex;align-items:center;justify-content:flex-end}
+.gb-verified{display:flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;font-size:.62rem;color:var(--ink);letter-spacing:.04em}
+.gb-ts-box{color:var(--ink);margin-left:8px;padding:1px 6px;border:1px solid var(--rule);background:var(--white)}
+.gb-slicer{background:var(--off);border-bottom:1px solid var(--rule);padding:0 20px;height:38px;display:flex;align-items:center;gap:0;flex-wrap:nowrap}
+.gb-ddl-row{background:var(--off);border-bottom:1px solid var(--rule);padding:0 20px;height:38px;display:flex;align-items:center;gap:12px}
+.gb-label{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-right:8px;white-space:nowrap}
+.gb-chips{display:flex;gap:2px}
+.gb-chip{font-family:"IBM Plex Mono",monospace;font-size:.62rem;padding:2px 7px;border:1px solid var(--rule);background:var(--white);color:var(--ink2);cursor:pointer;user-select:none;transition:all .1s;white-space:nowrap}
+.gb-chip:hover{border-color:var(--ink3)}.gb-chip.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.gb-sep{width:1px;height:14px;background:var(--rule);margin:0 12px;flex-shrink:0}
+.gb-spacer{flex:1}
+select.ddl{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.02em;padding:2px 20px 2px 7px;height:22px;border:1px solid var(--rule);background:var(--white);color:var(--ink2);cursor:pointer;appearance:auto;outline:none;border-radius:0}
+.outcome-strip{border-bottom:1px solid var(--rule);padding:0 20px;height:52px;display:flex;align-items:center;background:var(--white)}
+.os-otif{display:flex;align-items:baseline;gap:10px;padding-right:24px;border-right:1px solid var(--rule);margin-right:24px}
+.os-label{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.os-val{font-family:"IBM Plex Mono",monospace;font-size:1.55rem;font-weight:400;letter-spacing:-.02em;line-height:1;color:var(--red)}
+.os-gap{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--red);align-self:center}
+.os-l2s{display:flex;align-items:center;flex:1}
+.os-l2{padding:0 20px;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;gap:1px}
+.os-l2:last-child{border-right:none}
+.os-l2-lbl{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.os-l2-val{font-family:"IBM Plex Mono",monospace;font-size:.95rem;font-weight:500;color:var(--ink)}
+.os-l2-val.bad{color:var(--red)}.os-l2-val.warn{color:var(--amber)}.os-l2-val.ok{color:var(--green)}
+.os-spark{display:flex;align-items:flex-end;gap:2px;height:20px;margin-left:auto;padding-left:24px}
+.spk{width:4px;border-radius:1px 1px 0 0;background:var(--rule)}
+.spk.bad{background:#e8c0bc}.spk.ok{background:#a8d4bc}.spk.curr{background:var(--ink)}
+.page-nav{border-bottom:1px solid var(--rule);padding:0 20px;display:flex;align-items:stretch;height:44px;background:var(--white)}
+.pn-tab{display:flex;align-items:center;gap:8px;padding:0 16px;font-size:.78rem;font-weight:400;color:var(--ink3);cursor:pointer;border:none;border-bottom:2px solid transparent;user-select:none;white-space:nowrap;background:none}
+.pn-tab:hover{color:var(--ink2)}.pn-tab.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.pn-audience{font-family:"IBM Plex Mono",monospace;font-size:.58rem;color:var(--ink4);letter-spacing:.04em}
+.pn-badge{font-family:"IBM Plex Mono",monospace;font-size:.58rem;padding:1px 5px;background:var(--red-bg);color:var(--red);border:1px solid #e8c5c2}
+.ctx-bar{border-bottom:1px solid var(--rule);padding:0 20px;height:36px;display:flex;align-items:center;gap:6px;background:var(--off)}
+.crumb{font-family:"IBM Plex Mono",monospace;font-size:.65rem;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.crumb .active{color:var(--ink)}.crumb .sep{color:var(--ink4)}
+.ctx-spacer{flex:1}
+.ctx-period{font-family:"IBM Plex Mono",monospace;font-size:.63rem;color:var(--ink3)}
+.back-btn{font-family:"IBM Plex Mono",monospace;font-size:.62rem;color:var(--ink3);cursor:pointer;padding:3px 8px;border:1px solid var(--rule);background:var(--white)}
+.back-btn:hover{color:var(--ink);border-color:var(--ink3)}
+.section-label{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:18px 20px 8px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--rule)}
+.ind{width:2px;align-self:stretch;flex-shrink:0;background:var(--rule)}
+.ind.ok{background:var(--green)}.ind.warn{background:var(--amber)}.ind.bad{background:var(--red)}
+</style>
+<title>04 — Site Detail DDL — DC6 · Distribution Center 6</title>
+<style>
+.sd-hero{padding:16px 20px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;background:var(--off)}
+.sh-id{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:2px}
+.sh-name{font-family:"IBM Plex Serif",serif;font-size:1.8rem;font-weight:300;color:var(--ink);line-height:1.1}
+.sh-sub{font-size:.69rem;color:var(--ink3);margin-top:3px}
+.sh-otif-block{text-align:right}
+.sh-otif-lbl{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:2px}
+.sh-otif-val{font-family:"IBM Plex Mono",monospace;font-size:2.8rem;font-weight:300;letter-spacing:-.04em;color:var(--red);line-height:1}
+.sh-otif-tgt{font-family:"IBM Plex Mono",monospace;font-size:.62rem;color:var(--ink3);margin-top:2px}
+.site-l2-strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+.sl2{padding:12px 16px;border-right:1px solid var(--rule)}.sl2:last-child{border-right:none}
+.sl2-lbl{font-family:"IBM Plex Mono",monospace;font-size:.57rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+.sl2-val{font-family:"IBM Plex Mono",monospace;font-size:1.25rem;font-weight:400;line-height:1;letter-spacing:-.02em}
+.sl2-val.bad{color:var(--red)}.sl2-val.warn{color:var(--amber)}.sl2-val.ok{color:var(--green)}
+.sl2-bar{height:2px;background:var(--rule-light);margin-top:6px}.sl2-fill{height:100%;background:var(--green)}
+.sl2-fill.warn{background:var(--amber)}.sl2-fill.bad{background:var(--red)}
+.sl2-tgt{font-size:.63rem;color:var(--ink3);margin-top:3px}
+.site-diag-cols{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.sdc{padding:14px 16px;border-right:1px solid var(--rule)}.sdc:last-child{border-right:none}
+.sdc-title{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding-bottom:10px;border-bottom:1px solid var(--rule);margin-bottom:2px}
+.sdc-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule-light)}
+.sdc-row:last-child{border-bottom:none}.sdc-body{flex:1}
+.sdc-name{font-size:.73rem;font-weight:500;color:var(--ink)}.sdc-sub{font-size:.62rem;color:var(--ink3)}
+.sdc-val{font-family:"IBM Plex Mono",monospace;font-size:.82rem;text-align:right;white-space:nowrap}
+.sdc-val.bad{color:var(--red)}.sdc-val.warn{color:var(--amber)}.sdc-val.ok{color:var(--green)}
+.site-chip-bar{padding:0 20px;height:36px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px;background:var(--off)}
+.site-chip-bar .gb-chips{display:flex;gap:2px}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="gb-ddl-row">
+  <div class="gb-label">Channel</div>
+  <select class="ddl"><option>All</option><option>Ecom</option><option>Retail</option><option>Alt Channel</option><option>Transfers</option></select>
+  <div class="gb-sep"></div>
+  <div class="gb-label">Order Type</div>
+  <select class="ddl"><option>All</option><option>Ecom</option><option>Alloc</option><option>Replen</option><option>Special</option></select>
+  <div class="gb-sep"></div>
+  <div class="gb-label">Period</div>
+  <select class="ddl"><option>WTD</option><option>Last Complete Week</option><option>MTD</option><option>Rolling 12 WK</option><option>YTD</option></select>
+  <div class="gb-spacer"></div>
+  <div class="gb-verified"><svg width="67" height="16" viewBox="0 0 67 16" fill="none"><defs><linearGradient id="p1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a8e8d8"/><stop offset="50%" stop-color="#6dcfb8"/><stop offset="100%" stop-color="#4bbaa0"/></linearGradient><linearGradient id="p2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".7"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="67" height="16" rx="8" fill="url(#p1)"/><rect x="1" y="1" width="65" height="8.3" rx="7" fill="url(#p2)"/><text x="33.5" y="11.1" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-size="8.3" font-weight="600" fill="#1a6b4a" letter-spacing=".04em">Verified</text></svg><svg width="14" height="14" viewBox="0 0 32 32" fill="none"><defs><radialGradient id="ig1" cx="42%" cy="38%" r="58%"><stop offset="0%" stop-color="#c8eaf8"/><stop offset="55%" stop-color="#5bbde4"/><stop offset="100%" stop-color="#2288bb"/></radialGradient></defs><circle cx="16" cy="16" r="15" fill="url(#ig1)"/><circle cx="16" cy="10.5" r="1.6" fill="white"/><rect x="14.4" y="13.5" width="3.2" height="8.5" rx="1.4" fill="white"/></svg> Last Refreshed <span class="gb-ts-box">Feb-17-26 06:14 AM</span></div>
+</div>
+<div class="outcome-strip">
+  <div class="os-otif"><div><div class="os-label">L1 · OTIF</div><div class="os-val">89.4%</div></div><div class="os-gap">▼ −5.6%</div></div>
+  <div class="os-l2s">
+    <div class="os-l2"><div class="os-l2-lbl">On-Time</div><div class="os-l2-val warn">92.1%</div></div>
+    <div class="os-l2"><div class="os-l2-lbl">In-Full</div><div class="os-l2-val ok">96.8%</div></div>
+    <div class="os-l2"><div class="os-l2-lbl">Accuracy</div><div class="os-l2-val bad">88.9%</div></div>
+    <div class="os-l2"><div class="os-l2-lbl">Sites on Target</div><div class="os-l2-val warn">3 / 6</div></div>
+    <div class="os-l2"><div class="os-l2-lbl">Exceptions</div><div class="os-l2-val bad">19</div></div>
+  </div>
+  <div class="os-spark">
+    <div class="spk bad" style="height:52%"></div><div class="spk" style="height:62%"></div><div class="spk" style="height:70%"></div>
+    <div class="spk ok" style="height:84%"></div><div class="spk ok" style="height:81%"></div><div class="spk" style="height:75%"></div>
+    <div class="spk bad" style="height:59%"></div><div class="spk bad" style="height:55%"></div><div class="spk bad" style="height:52%"></div>
+    <div class="spk bad" style="height:50%"></div><div class="spk bad" style="height:48%"></div><div class="spk curr" style="height:46%"></div>
+  </div>
+</div>
+<div class="page-nav"><button class="pn-tab">Network Overview <span class="pn-audience">All sites</span> <span class="pn-badge">3 below target</span></button><button class="pn-tab active">Site Details <span class="pn-audience">Site Analysis</span></button><button class="pn-tab">Diagnostic Ladder <span class="pn-audience">Analyst · Ops</span></button><button class="pn-tab">Control Tower <span class="pn-audience">Meetings · PC</span></button><button class="pn-tab">Exception Grid <span class="pn-audience">Prod. Control</span> <span class="pn-badge">19</span></button></div>
+<div class="ctx-bar">
+  <div class="crumb">
+    <span class="active">Network</span><span class="sep">›</span>
+    <span>TOR</span><span class="sep">›</span><span>Overview</span>
+  </div>
+  <div class="ctx-spacer"></div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <select class="ddl"><option>All</option><option>BRM</option><option>COL</option><option>DEL</option><option>LAX</option><option>TIL</option><option selected>TOR</option></select>
+    <button class="back-btn">← Back to Network</button>
+  </div>
+</div>
+<div class="sd-hero">
+  <div>
+    <div class="sh-id">DC6 — Distribution Center 6</div>
+    <div class="sh-name">TOR</div>
+    <div class="sh-sub">Toronto DC · Toronto, Ontario, Canada · Ecommerce Fulfillment</div>
+  </div>
+  <div class="sh-otif-block">
+    <div class="sh-otif-lbl">OTIF · WTD</div>
+    <div class="sh-otif-val">88.1%</div>
+    <div class="sh-otif-tgt">Target 95.0% Gap −6.9% · vs LY FW08 ▼ −2.8%</div>
+  </div>
+</div>
+<div class="site-l2-strip">
+  <div class="sl2">
+    <div class="sl2-lbl">On-Time Rate</div>
+    <div class="sl2-val warn">91.4%</div>
+    <div class="sl2-bar"><div class="sl2-fill warn" style="width:91.4%"></div></div>
+    <div class="sl2-tgt">target 95.0% · −3.6pp · vs LY ▼ −1.1%</div>
+  </div>
+  <div class="sl2">
+    <div class="sl2-lbl">In-Full Rate</div>
+    <div class="sl2-val ok">96.1%</div>
+    <div class="sl2-bar"><div class="sl2-fill" style="width:96.1%"></div></div>
+    <div class="sl2-tgt">target 95.0% · +1.1pp · vs LY ▲ +0.3%</div>
+  </div>
+  <div class="sl2">
+    <div class="sl2-lbl">Order Accuracy</div>
+    <div class="sl2-val bad">88.9%</div>
+    <div class="sl2-bar"><div class="sl2-fill bad" style="width:88.9%"></div></div>
+    <div class="sl2-tgt">target 99.0% · −10.1pp · vs LY ▼ −2.4%</div>
+  </div>
+  <div class="sl2">
+    <div class="sl2-lbl">Forecast Variance</div>
+    <div class="sl2-val bad">+18%</div>
+    <div class="sl2-bar"><div class="sl2-fill bad" style="width:72%"></div></div>
+    <div class="sl2-tgt">±10% Planning · worse +6% · vs LY ▲ +8%</div>
+  </div>
+</div>
+<div class="site-diag-cols">
+  <div class="sdc">
+    <div class="sdc-title">L3 — Diagnostic Signals</div>
+    <div class="sdc-row"><div class="ind bad"></div><div class="sdc-body"><div class="sdc-name">Forecast Variance</div><div class="sdc-sub">Plan vs actual · Planning accountability</div></div><div class="sdc-val bad">+18%</div></div>
+    <div class="sdc-row"><div class="ind warn"></div><div class="sdc-body"><div class="sdc-name">Wave Adherence</div><div class="sdc-sub">2 of 7 waves missed cutoff</div></div><div class="sdc-val warn">71%</div></div>
+    <div class="sdc-row"><div class="ind warn"></div><div class="sdc-body"><div class="sdc-name">Units Per Hour (Pick)</div><div class="sdc-sub">vs labor standard 100 UPH</div></div><div class="sdc-val warn">88 UPH</div></div>
+    <div class="sdc-row"><div class="ind ok"></div><div class="sdc-body"><div class="sdc-name">Pick Accuracy</div><div class="sdc-sub">Unit-level error rate</div></div><div class="sdc-val ok">99.3%</div></div>
+    <div class="sdc-row"><div class="ind"></div><div class="sdc-body"><div class="sdc-name">Dock Utilization</div><div class="sdc-sub">Outbound door usage</div></div><div class="sdc-val">84%</div></div>
+  </div>
+  <div class="sdc">
+    <div class="sdc-title">L4 — Floor Action Signals</div>
+    <div class="sdc-row"><div class="ind bad"></div><div class="sdc-body"><div class="sdc-name">Slot Compliance</div><div class="sdc-sub">Pick location adherence · Zone B</div></div><div class="sdc-val bad">76%</div></div>
+    <div class="sdc-row"><div class="ind bad"></div><div class="sdc-body"><div class="sdc-name">Labor Allocation</div><div class="sdc-sub">Planned vs actual headcount</div></div><div class="sdc-val bad">−14 HC</div></div>
+    <div class="sdc-row"><div class="ind warn"></div><div class="sdc-body"><div class="sdc-name">Outbound Sort Accuracy</div><div class="sdc-sub">Parcel divert rate</div></div><div class="sdc-val warn">97.1%</div></div>
+    <div class="sdc-row"><div class="ind ok"></div><div class="sdc-body"><div class="sdc-name">Carrier Pickup Compliance</div><div class="sdc-sub">On-time door arrival</div></div><div class="sdc-val ok">96%</div></div>
+    <div class="sdc-row"><div class="ind"></div><div class="sdc-body"><div class="sdc-name">Pack Station Throughput</div><div class="sdc-sub">Packs per station hour</div></div><div class="sdc-val">142/hr</div></div>
+  </div>
+</div>
+</div>
+<script>
+function toggleChip(el,group){
+  const parent=el.closest("[data-group]");
+  if(parent) parent.querySelectorAll(".gb-chip").forEach(c=>c.classList.remove("on"));
+  el.classList.add("on");
+}
+
+</script>
+</body>
+</html>

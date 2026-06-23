@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DC Operations — KPI Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300&display=swap');
+
+/* ═══════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════ */
+:root {
+  --white:       #ffffff;
+  --off:         #fafafa;
+  --rule:        #e8e8e8;
+  --rule-light:  #f2f2f2;
+  --ink:         #111111;
+  --ink-2:       #444444;
+  --ink-3:       #888888;
+  --ink-4:       #bbbbbb;
+
+  --red:         #c0392b;
+  --red-bg:      #fdf2f1;
+  --amber:       #b45309;
+  --amber-bg:    #fefbf0;
+  --green:       #1a6b3c;
+  --green-bg:    #f0faf4;
+  --blue:        #1a4db5;
+  --blue-bg:     #f0f4fd;
+
+  --nav-h:       44px;
+  --strip-h:     52px;
+  --ctx-h:       36px;
+
+  font-size: 13px;
+}
+
+/* ═══════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: #ebebeb;
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.serif { font-family: 'IBM Plex Serif', serif; }
+
+/* ═══════════════════════════════════
+   SHELL
+═══════════════════════════════════ */
+.shell {
+  max-width: 1160px;
+  margin: 0 auto;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.05);
+}
+
+/* ═══════════════════════════════════
+   GLOBAL FILTER BAR  (channel + time)
+═══════════════════════════════════ */
+.global-bar {
+  background: var(--off);
+  border-bottom: 1px solid var(--rule);
+  padding: 0 20px;
+  height: var(--ctx-h);
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.gb-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.69rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-right: 10px;
+  white-space: nowrap;
+}
+.gb-chips {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.gb-chip {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  padding: 3px 9px;
+  border: 1px solid var(--rule);
+  background: var(--white);
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.1s;
+  letter-spacing: 0.02em;
+}
+.gb-chip:hover { border-color: var(--ink-3); }
+.gb-chip.on {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+.gb-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--rule);
+  margin: 0 14px;
+}
+.gb-spacer { flex: 1; }
+.gb-ts {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--ink-4);
+  letter-spacing: 0.04em;
+}
+.gb-ts span {
+  color: var(--ink-3);
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--rule);
+  background: var(--white);
+}
+
+/* ═══════════════════════════════════
+   L1 OUTCOME STRIP  (always visible)
+═══════════════════════════════════ */
+.outcome-strip {
+  border-bottom: 1px solid var(--rule);
+  padding: 0 20px;
+  height: var(--strip-h);
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.os-otif {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-right: 24px;
+  border-right: 1px solid var(--rule);
+  margin-right: 24px;
+}
+.os-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.os-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.55rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--red);
+}
+.os-val.ok   { color: var(--green); }
+.os-val.warn { color: var(--amber); }
+.os-gap {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--red);
+  align-self: center;
+}
+.os-gap.ok { color: var(--green); }
+
+.os-l2s {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+}
+.os-l2 {
+  padding: 0 20px;
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+.os-l2:last-child { border-right: none; }
+.os-l2-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.os-l2-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.os-l2-val.bad  { color: var(--red); }
+.os-l2-val.warn { color: var(--amber); }
+.os-l2-val.ok   { color: var(--green); }
+
+/* Sparkline */
+.os-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 20px;
+  margin-left: auto;
+  padding-left: 24px;
+}
+.spk {
+  width: 4px;
+  border-radius: 1px 1px 0 0;
+  background: var(--rule);
+}
+.spk.bad  { background: #e8c0bc; }
+.spk.ok   { background: #a8d4bc; }
+.spk.curr { background: var(--ink); }
+
+/* ═══════════════════════════════════
+   PAGE NAV
+═══════════════════════════════════ */
+.page-nav {
+  border-bottom: 1px solid var(--rule);
+  padding: 0 20px;
+  display: flex;
+  align-items: stretch;
+  height: var(--nav-h);
+  gap: 0;
+}
+.pn-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  user-select: none;
+  transition: color 0.12s;
+  white-space: nowrap;
+  position: relative;
+}
+.pn-tab:hover { color: var(--ink-2); }
+.pn-tab.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 500;
+}
+.pn-audience {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--ink-4);
+  letter-spacing: 0.04em;
+}
+.pn-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  padding: 1px 5px;
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid #e8c5c2;
+}
+.pn-badge.amber {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border-color: #e8d5b0;
+}
+
+/* ═══════════════════════════════════
+   CONTEXT BAR  (breadcrumb)
+═══════════════════════════════════ */
+.ctx-bar {
+  border-bottom: 1px solid var(--rule);
+  padding: 0 20px;
+  height: var(--ctx-h);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--off);
+}
+.crumb {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.crumb .active { color: var(--ink); }
+.crumb .sep { color: var(--ink-4); }
+.ctx-spacer { flex: 1; }
+.ctx-period {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.63rem;
+  color: var(--ink-3);
+}
+
+/* ═══════════════════════════════════
+   PANELS
+═══════════════════════════════════ */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ═══════════════════════════════════
+   SHARED CARD COMPONENTS
+═══════════════════════════════════ */
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 18px 20px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.metric-card {
+  border: 1px solid var(--rule);
+  padding: 14px 16px;
+  background: var(--white);
+}
+.mc-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 5px;
+}
+.mc-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.mc-val.bad  { color: var(--red); }
+.mc-val.warn { color: var(--amber); }
+.mc-val.ok   { color: var(--green); }
+.mc-sub {
+  font-size: 0.68rem;
+  color: var(--ink-3);
+  margin-top: 3px;
+}
+.mc-sub .neg { color: var(--red); }
+.mc-sub .pos { color: var(--green); }
+.mc-bar {
+  height: 2px;
+  background: var(--rule-light);
+  margin-top: 8px;
+}
+.mc-fill {
+  height: 100%;
+  background: var(--green);
+  transition: width 0.4s;
+}
+.mc-fill.warn { background: var(--amber); }
+.mc-fill.bad  { background: var(--red); }
+
+/* Status indicator left stripe */
+.ind {
+  width: 2px;
+  align-self: stretch;
+  flex-shrink: 0;
+  background: var(--green);
+}
+.ind.warn { background: var(--amber); }
+.ind.bad  { background: var(--red); }
+
+/* ═══════════════════════════════════
+   PAGE 1 — NETWORK OVERVIEW
+═══════════════════════════════════ */
+.net-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+.net-kpi {
+  padding: 16px 20px;
+  border-right: 1px solid var(--rule);
+}
+.net-kpi:last-child { border-right: none; }
+.nk-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.nk-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1;
+}
+.nk-val.bad  { color: var(--red); }
+.nk-val.warn { color: var(--amber); }
+.nk-val.ok   { color: var(--green); }
+.nk-sub {
+  font-size: 0.67rem;
+  color: var(--ink-3);
+  margin-top: 3px;
+}
+.neg { color: var(--red); }
+.pos { color: var(--green); }
+
+/* Bar chart */
+.bar-section { padding: 0 20px 20px; }
+.bar-chart { border: 1px solid var(--rule); }
+.bc-head {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--off);
+}
+.bc-title { font-size: 0.75rem; font-weight: 500; color: var(--ink); }
+.bc-legend {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.leg { display: flex; align-items: center; gap: 5px; }
+.leg-dot { width: 8px; height: 2px; }
+
+.bc-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.bc-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 58px;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.bc-row:hover .bc-track { background: var(--rule); }
+.bc-site {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.bc-track {
+  position: relative;
+  height: 16px;
+  background: var(--rule-light);
+  transition: background 0.12s;
+}
+.bc-fill {
+  height: 100%;
+  background: var(--green);
+  position: relative;
+  transition: width 0.3s;
+}
+.bc-fill.warn { background: var(--amber); }
+.bc-fill.bad  { background: var(--red); }
+.bc-tgt {
+  position: absolute;
+  top: -3px; bottom: -3px;
+  width: 1px;
+  background: var(--ink);
+  left: 95%;
+}
+.bc-tgt::after {
+  content: '95%';
+  position: absolute;
+  top: -14px;
+  left: -12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.bc-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  text-align: right;
+  color: var(--ink);
+}
+.bc-val.bad  { color: var(--red); }
+.bc-val.warn { color: var(--amber); }
+.bc-val.ok   { color: var(--green); }
+
+/* Site cards */
+.site-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+.site-card {
+  border: 1px solid var(--rule);
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.site-card:hover { border-color: var(--ink-3); }
+.site-card.breach { border-left: 3px solid var(--red); }
+.site-card.atrisk { border-left: 3px solid var(--amber); }
+
+.sc-head {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  background: var(--off);
+}
+.sc-name { font-size: 0.78rem; font-weight: 600; color: var(--ink); }
+.sc-id   { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--ink-3); margin-top: 1px; }
+.sc-status {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  color: var(--ink-3);
+}
+.sc-status.bad  { color: var(--red);   border-color: #e8c5c2; background: var(--red-bg); }
+.sc-status.warn { color: var(--amber); border-color: #e8d5b0; background: var(--amber-bg); }
+.sc-status.ok   { color: var(--green); border-color: #b0d4bc; background: var(--green-bg); }
+
+.sc-body { padding: 12px; }
+.sc-otif-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.sc-otif {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.8rem;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.sc-otif.bad  { color: var(--red); }
+.sc-otif.warn { color: var(--amber); }
+.sc-otif.ok   { color: var(--green); }
+.sc-delta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  text-align: right;
+  padding-bottom: 3px;
+}
+.sc-delta.neg { color: var(--red); }
+.sc-delta.pos { color: var(--green); }
+
+/* Mini spark in card */
+.sc-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+  margin-bottom: 10px;
+}
+.sc-spk { flex: 1; border-radius: 1px 1px 0 0; background: var(--rule); }
+.sc-spk.bad  { background: #e8c0bc; }
+.sc-spk.ok   { background: #a8d4bc; }
+.sc-spk.warn { background: #e8d0a0; }
+
+.sc-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule-light);
+}
+.scm {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.scm-l {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.scm-v {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+.scm-v.bad  { color: var(--red); }
+.scm-v.warn { color: var(--amber); }
+.scm-v.ok   { color: var(--green); }
+
+.sc-foot {
+  padding: 7px 12px;
+  border-top: 1px solid var(--rule-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sc-exc { font-size: 0.67rem; color: var(--ink-3); }
+.sc-exc span.bad { color: var(--red); font-weight: 600; }
+.sc-exc span.ok  { color: var(--green); }
+.sc-drill { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--ink-3); }
+
+
+/* ═══════════════════════════════════
+   PAGE 2 — EXECUTIVE OVERVIEW
+═══════════════════════════════════ */
+.exec-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+.exec-wide {
+  grid-column: 1 / -1;
+  border: 1px solid var(--rule);
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 32px;
+  align-items: center;
+}
+.ew-main {}
+.ew-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.ew-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 3rem;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--red);
+}
+.ew-val.ok { color: var(--green); }
+.ew-tgt { font-size: 0.7rem; color: var(--ink-3); margin-top: 4px; }
+
+.ew-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 48px;
+  flex: 1;
+}
+.ew-spk { flex: 1; border-radius: 1px 1px 0 0; background: var(--rule); }
+.ew-spk.bad  { background: #e8c0bc; }
+.ew-spk.ok   { background: #a8d4bc; }
+.ew-spk.curr { background: var(--ink); }
+
+.ew-meta { text-align: right; }
+.ew-orders {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.ew-orders-lbl { font-size: 0.65rem; color: var(--ink-3); margin-bottom: 2px; }
+
+/* ═══════════════════════════════════
+   PAGE 3 — DIAGNOSTIC LADDER
+═══════════════════════════════════ */
+.diag-layout {
+  display: grid;
+  grid-template-columns: 176px 1fr;
+  min-height: 460px;
+}
+.diag-sidebar {
+  border-right: 1px solid var(--rule);
+  padding: 0;
+  background: var(--off);
+}
+.ds-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--white);
+}
+.ds-head h3 { font-size: 0.72rem; font-weight: 600; color: var(--ink); }
+.ds-level-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  padding: 10px 14px 4px;
+}
+.ds-item {
+  padding: 6px 14px;
+  font-size: 0.73rem;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+.ds-item:hover { color: var(--ink-2); }
+.ds-item.active {
+  color: var(--ink);
+  background: var(--white);
+  border-left-color: var(--ink);
+  font-weight: 500;
+}
+.ds-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+.ds-dot.warn { background: var(--amber); }
+.ds-dot.bad  { background: var(--red); }
+
+.diag-main { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+.diag-crumb {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.diag-crumb .active { color: var(--ink); }
+
+.diag-hero {
+  border: 1px solid var(--rule);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+  align-items: center;
+  background: var(--off);
+}
+.dh-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 2.2rem;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: var(--red);
+  line-height: 1;
+}
+.dh-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.dh-tgt { font-size: 0.67rem; color: var(--ink-3); margin-top: 3px; }
+
+.why-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.why-label::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+
+.diag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.diag-card {
+  border: 1px solid var(--rule);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.diag-card:hover { border-color: var(--ink-3); }
+.dc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.dc-name { font-size: 0.76rem; font-weight: 500; color: var(--ink); }
+.dc-role { font-size: 0.64rem; color: var(--ink-3); margin-top: 1px; }
+.dc-val  { font-family: 'IBM Plex Mono', monospace; font-size: 1.05rem; color: var(--ink); }
+.dc-val.bad  { color: var(--red); }
+.dc-val.warn { color: var(--amber); }
+.dc-val.ok   { color: var(--green); }
+.dc-bar { height: 2px; background: var(--rule-light); margin-bottom: 5px; }
+.dc-fill { height: 100%; background: var(--green); }
+.dc-fill.warn { background: var(--amber); }
+.dc-fill.bad  { background: var(--red); }
+.dc-note { font-size: 0.66rem; color: var(--ink-3); line-height: 1.5; }
+.dc-drill { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--ink-3); margin-top: 6px; display: block; }
+.dc-drill:hover { color: var(--blue); }
+
+
+/* ═══════════════════════════════════
+   PAGE 4 — CONTROL TOWER
+═══════════════════════════════════ */
+.tower-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.tower-col {
+  border-right: 1px solid var(--rule);
+  padding: 14px 16px;
+}
+.tower-col:last-child { border-right: none; }
+.tc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 4px;
+}
+.tc-name { font-size: 0.76rem; font-weight: 600; color: var(--ink); }
+.tc-role {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.56rem;
+  color: var(--ink-3);
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  background: var(--off);
+}
+.tc-met {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rule-light);
+}
+.tc-met:last-child { border-bottom: none; }
+.tc-body { flex: 1; }
+.tc-mname { font-size: 0.73rem; font-weight: 500; color: var(--ink); margin-bottom: 1px; }
+.tc-msub  { font-size: 0.62rem; color: var(--ink-3); }
+.tc-mval  { font-family: 'IBM Plex Mono', monospace; font-size: 0.84rem; text-align: right; color: var(--ink); white-space: nowrap; }
+.tc-mval.bad  { color: var(--red); }
+.tc-mval.warn { color: var(--amber); }
+.tc-mval.ok   { color: var(--green); }
+
+
+/* ═══════════════════════════════════
+   PAGE 5 — EXCEPTION GRID
+═══════════════════════════════════ */
+.exc-filter-bar {
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--off);
+}
+.efb-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--ink-3); }
+.efb-spacer { flex: 1; }
+.efb-sort { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--ink-3); }
+
+.exc-gauges {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 20px;
+}
+.eg-score {
+  padding-right: 20px;
+  border-right: 1px solid var(--rule);
+  margin-right: 20px;
+}
+.eg-score-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+.eg-score-val { font-family: 'IBM Plex Mono', monospace; font-size: 2rem; font-weight: 300; letter-spacing: -0.03em; color: var(--red); line-height: 1; }
+.eg-score-tgt { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; color: var(--ink-3); margin-top: 2px; }
+
+.eg-gauges { display: flex; gap: 16px; align-items: center; }
+.eg-gauge { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.eg-ring {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: conic-gradient(var(--green) 0% 96%, var(--rule) 96%);
+}
+.eg-ring.warn { background: conic-gradient(var(--amber) 0% 91%, var(--rule) 91%); }
+.eg-ring.bad  { background: conic-gradient(var(--red) 0% 89%, var(--rule) 89%); }
+.eg-ring.vbad { background: conic-gradient(var(--red) 0% 43%, var(--rule) 43%); }
+.eg-inner {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.eg-glbl { font-size: 0.62rem; color: var(--ink-3); text-align: center; }
+.eg-count { margin-left: auto; text-align: right; }
+.eg-count-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.eg-count-val { font-family: 'IBM Plex Mono', monospace; font-size: 1.8rem; font-weight: 300; color: var(--red); line-height: 1.1; }
+
+.exc-grid { }
+.exc-thead {
+  display: grid;
+  grid-template-columns: 50px 70px 1fr 72px 72px 100px 96px;
+  padding: 6px 20px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--off);
+  gap: 10px;
+}
+.eth {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.57rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.exc-row {
+  display: grid;
+  grid-template-columns: 50px 70px 1fr 72px 72px 100px 96px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--rule-light);
+  gap: 10px;
+  align-items: center;
+}
+.exc-row:nth-child(even) { background: var(--off); }
+.exc-row.r-red  { border-left: 3px solid var(--red); }
+.exc-row.r-amber { border-left: 3px solid var(--amber); }
+
+.ec { font-size: 0.73rem; color: var(--ink-2); }
+.ec.mono { font-family: 'IBM Plex Mono', monospace; font-size: 0.69rem; }
+.ec.muted { color: var(--ink-3); }
+.ec.bad { color: var(--red); font-weight: 600; }
+.ec.warn { color: var(--amber); font-weight: 600; }
+.ec.bold { font-weight: 600; color: var(--ink); }
+
+.epill {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.57rem;
+  font-weight: 500;
+  padding: 2px 6px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+.epill.red   { color: var(--red);   border-color: #e8c5c2; background: var(--red-bg); }
+.epill.amber { color: var(--amber); border-color: #e8d5b0; background: var(--amber-bg); }
+.epill.blue  { color: var(--blue);  border-color: #b8c8e8; background: var(--blue-bg); }
+.epill.ink   { color: var(--ink-2); border-color: var(--rule); background: var(--off); }
+
+.impact-row { display: flex; align-items: center; gap: 5px; }
+.impact-track { flex: 1; height: 3px; background: var(--rule-light); }
+.impact-fill  { height: 100%; }
+.impact-fill.high { background: var(--red);   width: 100%; }
+.impact-fill.med  { background: var(--amber);  width: 60%; }
+.impact-fill.low  { background: var(--ink-4);  width: 30%; }
+.impact-txt { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; color: var(--ink-3); }
+
+/* ═══════════════════════════════════
+   SITE DETAIL OVERLAY
+═══════════════════════════════════ */
+.site-detail { display: none; }
+.site-detail.active { display: block; }
+
+.site-hero {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  background: var(--off);
+}
+.sh-id  { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+.sh-name { font-family: 'IBM Plex Serif', serif; font-size: 1.4rem; font-weight: 300; color: var(--ink); line-height: 1.1; }
+.sh-sub { font-size: 0.69rem; color: var(--ink-3); margin-top: 3px; }
+.sh-otif-block { text-align: right; }
+.sh-otif-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+.sh-otif-val { font-family: 'IBM Plex Mono', monospace; font-size: 2.4rem; font-weight: 300; letter-spacing: -0.04em; color: var(--red); line-height: 1; }
+.sh-otif-val.ok { color: var(--green); }
+.sh-otif-tgt { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; color: var(--ink-3); margin-top: 2px; }
+
+.site-l2-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+.sl2 {
+  padding: 12px 16px;
+  border-right: 1px solid var(--rule);
+}
+.sl2:last-child { border-right: none; }
+.sl2-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 0.57rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 3px; }
+.sl2-val { font-family: 'IBM Plex Mono', monospace; font-size: 1.25rem; font-weight: 400; color: var(--ink); line-height: 1; letter-spacing: -0.02em; }
+.sl2-val.bad  { color: var(--red); }
+.sl2-val.warn { color: var(--amber); }
+.sl2-val.ok   { color: var(--green); }
+.sl2-bar { height: 2px; background: var(--rule-light); margin-top: 6px; }
+.sl2-fill { height: 100%; background: var(--green); }
+.sl2-fill.warn { background: var(--amber); }
+.sl2-fill.bad  { background: var(--red); }
+.sl2-tgt { font-size: 0.63rem; color: var(--ink-3); margin-top: 3px; }
+
+.site-diag-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--rule);
+}
+.sdc { padding: 14px 16px; border-right: 1px solid var(--rule); }
+.sdc:last-child { border-right: none; }
+.sdc-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 2px; }
+.sdc-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule-light);
+}
+.sdc-row:last-child { border-bottom: none; }
+.sdc-body { flex: 1; }
+.sdc-name { font-size: 0.73rem; font-weight: 500; color: var(--ink); }
+.sdc-sub  { font-size: 0.62rem; color: var(--ink-3); }
+.sdc-val  { font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; text-align: right; color: var(--ink); white-space: nowrap; }
+.sdc-val.bad  { color: var(--red); }
+.sdc-val.warn { color: var(--amber); }
+.sdc-val.ok   { color: var(--green); }
+
+/* Back control */
+.back-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 3px 8px;
+  border: 1px solid var(--rule);
+  background: var(--white);
+}
+.back-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══ GLOBAL FILTER BAR ══ -->
+  <div class="global-bar">
+    <div class="gb-label">Channel</div>
+    <div class="gb-chips">
+      <div class="gb-chip on" onclick="toggleChip(this,'channel')">All</div>
+      <div class="gb-chip" onclick="toggleChip(this,'channel')">Ecom</div>
+      <div class="gb-chip" onclick="toggleChip(this,'channel')">Retail</div>
+      <div class="gb-chip" onclick="toggleChip(this,'channel')">Wholesale</div>
+    </div>
+    <div class="gb-sep"></div>
+    <div class="gb-label">Period</div>
+    <div class="gb-chips">
+      <div class="gb-chip on" onclick="toggleChip(this,'period')">WTD</div>
+      <div class="gb-chip" onclick="toggleChip(this,'period')">MTD</div>
+      <div class="gb-chip" onclick="toggleChip(this,'period')">12-Wk</div>
+    </div>
+    <div class="gb-spacer"></div>
+    <div class="gb-ts">WM · as of <span>Thu 6:14 AM</span></div>
+  </div>
+
+  <!-- ══ L1 OUTCOME STRIP ══ -->
+  <div class="outcome-strip">
+    <div class="os-otif">
+      <div>
+        <div class="os-label">L1 · OTIF</div>
+        <div class="os-val">89.4%</div>
+      </div>
+      <div class="os-gap">▼ −5.6pp</div>
+    </div>
+    <div class="os-l2s">
+      <div class="os-l2">
+        <div class="os-l2-lbl">On-Time</div>
+        <div class="os-l2-val warn">92.1%</div>
+      </div>
+      <div class="os-l2">
+        <div class="os-l2-lbl">In-Full</div>
+        <div class="os-l2-val ok">96.8%</div>
+      </div>
+      <div class="os-l2">
+        <div class="os-l2-lbl">Accuracy</div>
+        <div class="os-l2-val bad">88.9%</div>
+      </div>
+      <div class="os-l2">
+        <div class="os-l2-lbl">Sites on Target</div>
+        <div class="os-l2-val warn">3 / 6</div>
+      </div>
+      <div class="os-l2">
+        <div class="os-l2-lbl">Exceptions</div>
+        <div class="os-l2-val bad">19</div>
+      </div>
+    </div>
+    <div class="os-spark">
+      <div class="spk bad" style="height:52%"></div>
+      <div class="spk" style="height:62%"></div>
+      <div class="spk" style="height:70%"></div>
+      <div class="spk ok" style="height:84%"></div>
+      <div class="spk ok" style="height:81%"></div>
+      <div class="spk" style="height:75%"></div>
+      <div class="spk bad" style="height:59%"></div>
+      <div class="spk bad" style="height:55%"></div>
+      <div class="spk bad" style="height:52%"></div>
+      <div class="spk bad" style="height:50%"></div>
+      <div class="spk bad" style="height:48%"></div>
+      <div class="spk curr" style="height:46%"></div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE NAV ══ -->
+  <div class="page-nav">
+    <div class="pn-tab active" onclick="showPage('network')">
+      Network Overview
+      <span class="pn-audience">All sites</span>
+      <span class="pn-badge">3 below target</span>
+    </div>
+    <div class="pn-tab" onclick="showPage('exec')">
+      Executive Overview
+      <span class="pn-audience">Leadership</span>
+    </div>
+    <div class="pn-tab" onclick="showPage('diag')">
+      Diagnostic Ladder
+      <span class="pn-audience">Analyst · Ops</span>
+    </div>
+    <div class="pn-tab" onclick="showPage('tower')">
+      Control Tower
+      <span class="pn-audience">Meetings · PC</span>
+    </div>
+    <div class="pn-tab" onclick="showPage('exc')">
+      Exception Grid
+      <span class="pn-audience">Prod. Control</span>
+      <span class="pn-badge">19</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SITE DETAIL (overlays all pages)
+  ══════════════════════════════════════ -->
+  <div class="site-detail" id="site-detail">
+    <div class="ctx-bar">
+      <div class="crumb">
+        <span style="cursor:pointer" onclick="backToNetwork()">Network</span>
+        <span class="sep">›</span>
+        <span class="active" id="site-crumb"></span>
+        <span class="sep">›</span>
+        <span>Overview</span>
+      </div>
+      <div class="ctx-spacer"></div>
+      <div class="back-btn" onclick="backToNetwork()">← Back to Network</div>
+    </div>
+    <div class="site-hero">
+      <div>
+        <div class="sh-id" id="sd-id"></div>
+        <div class="sh-name" id="sd-name"></div>
+        <div class="sh-sub" id="sd-sub"></div>
+      </div>
+      <div class="sh-otif-block">
+        <div class="sh-otif-lbl">OTIF · WTD</div>
+        <div class="sh-otif-val" id="sd-otif"></div>
+        <div class="sh-otif-tgt" id="sd-tgt"></div>
+      </div>
+    </div>
+    <div class="site-l2-strip">
+      <div class="sl2">
+        <div class="sl2-lbl">On-Time Rate</div>
+        <div class="sl2-val warn" id="sd-ot">91.4%</div>
+        <div class="sl2-bar"><div class="sl2-fill warn" style="width:91.4%"></div></div>
+        <div class="sl2-tgt">target 95.0% · −3.6pp</div>
+      </div>
+      <div class="sl2">
+        <div class="sl2-lbl">In-Full Rate</div>
+        <div class="sl2-val ok" id="sd-if">96.1%</div>
+        <div class="sl2-bar"><div class="sl2-fill" style="width:96.1%"></div></div>
+        <div class="sl2-tgt">target 95.0% · +1.1pp</div>
+      </div>
+      <div class="sl2">
+        <div class="sl2-lbl">Order Accuracy</div>
+        <div class="sl2-val bad" id="sd-acc">88.9%</div>
+        <div class="sl2-bar"><div class="sl2-fill bad" style="width:88.9%"></div></div>
+        <div class="sl2-tgt">target 99.0% · −10.1pp</div>
+      </div>
+      <div class="sl2">
+        <div class="sl2-lbl">Forecast Variance</div>
+        <div class="sl2-val bad" id="sd-fcst">+18%</div>
+        <div class="sl2-bar"><div class="sl2-fill bad" style="width:55%"></div></div>
+        <div class="sl2-tgt">tolerance ±10% · Planning acct.</div>
+      </div>
+    </div>
+    <div class="site-diag-cols">
+      <div class="sdc">
+        <div class="sdc-title">L3 — Diagnostic Signals</div>
+        <div class="sdc-row"><div class="ind bad"></div><div class="sdc-body"><div class="sdc-name">Forecast Variance</div><div class="sdc-sub">Plan vs actual · Planning accountability</div></div><div class="sdc-val bad">+18%</div></div>
+        <div class="sdc-row"><div class="ind warn"></div><div class="sdc-body"><div class="sdc-name">Wave Adherence</div><div class="sdc-sub">2 of 7 waves missed cutoff</div></div><div class="sdc-val warn">71%</div></div>
+        <div class="sdc-row"><div class="ind warn"></div><div class="sdc-body"><div class="sdc-name">Units Per Hour (Pick)</div><div class="sdc-sub">vs labor standard 100 UPH</div></div><div class="sdc-val warn">88 UPH</div></div>
+        <div class="sdc-row"><div class="ind"></div><div class="sdc-body"><div class="sdc-name">Pick Accuracy</div><div class="sdc-sub">Unit-level error rate</div></div><div class="sdc-val ok">99.3%</div></div>
+        <div class="sdc-row"><div class="ind"></div><div class="sdc-body"><div class="sdc-name">Dock Utilization</div><div class="sdc-sub">Outbound door usage</div></div><div class="sdc-val">84%</div></div>
+      </div>
+      <div class="sdc">
+        <div class="sdc-title">L4 — Floor Action Signals</div>
+        <div class="sdc-row"><div class="ind bad"></div><div class="sdc-body"><div class="sdc-name">Slot Compliance</div><div class="sdc-sub">Pick location adherence · Zone B</div></div><div class="sdc-val bad">76%</div></div>
+        <div class="sdc-row"><div class="ind warn"></div><div class="sdc-body"><div class="sdc-name">Labor Allocation</div><div class="sdc-sub">Planned vs actual headcount</div></div><div class="sdc-val warn">−14 HC</div></div>
+        <div class="sdc-row"><div class="ind warn"></div><div class="sdc-body"><div class="sdc-name">Outbound Sort Accuracy</div><div class="sdc-sub">Parcel divert rate</div></div><div class="sdc-val warn">97.1%</div></div>
+        <div class="sdc-row"><div class="ind"></div><div class="sdc-body"><div class="sdc-name">Carrier Pickup Compliance</div><div class="sdc-sub">On-time door arrival</div></div><div class="sdc-val ok">96%</div></div>
+        <div class="sdc-row"><div class="ind"></div><div class="sdc-body"><div class="sdc-name">Pack Station Throughput</div><div class="sdc-sub">Packs per station hour</div></div><div class="sdc-val">142/hr</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE 1 — NETWORK
+  ══════════════════════════════════════ -->
+  <div class="panel active" id="page-network">
+    <div class="ctx-bar">
+      <div class="crumb"><span class="active">Network</span><span class="sep">›</span><span>All 6 Sites</span></div>
+      <div class="ctx-spacer"></div>
+      <div class="ctx-period mono" style="font-size:0.62rem;color:var(--ink-3)">W08 · Feb 17–23, 2026</div>
+    </div>
+
+    <!-- Network KPIs -->
+    <div class="net-kpi-row">
+      <div class="net-kpi">
+        <div class="nk-lbl">Network OTIF · WTD</div>
+        <div class="nk-val bad">89.4%</div>
+        <div class="nk-sub">Target 95.0% <span class="neg">▼ −5.6pp</span></div>
+      </div>
+      <div class="net-kpi">
+        <div class="nk-lbl">Sites At / Above Target</div>
+        <div class="nk-val warn">3 <span style="font-size:1rem;color:var(--ink-3)">/ 6</span></div>
+        <div class="nk-sub">3 sites below threshold</div>
+      </div>
+      <div class="net-kpi">
+        <div class="nk-lbl">Network On-Time</div>
+        <div class="nk-val warn">92.1%</div>
+        <div class="nk-sub">Target 95.0% <span class="neg">▼ −2.9pp</span></div>
+      </div>
+      <div class="net-kpi">
+        <div class="nk-lbl">Network In-Full</div>
+        <div class="nk-val ok">96.8%</div>
+        <div class="nk-sub">Target 95.0% <span class="pos">▲ +1.8pp</span></div>
+      </div>
+      <div class="net-kpi">
+        <div class="nk-lbl">Active Exceptions</div>
+        <div class="nk-val bad">19</div>
+        <div class="nk-sub">Across all sites · WTD</div>
+      </div>
+    </div>
+
+    <!-- OTIF Bar chart -->
+    <div class="section-label">OTIF by Site · WTD</div>
+    <div class="bar-section">
+      <div class="bar-chart">
+        <div class="bc-head">
+          <div class="bc-title">Site OTIF vs. 95% network target — click row to drill in</div>
+          <div class="bc-legend">
+            <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>On target</div>
+            <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div>At risk</div>
+            <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>Breach</div>
+          </div>
+        </div>
+        <div class="bc-body">
+          <div class="bc-row" onclick="drillSite('ONT1')"><div class="bc-site">ONT-1</div><div class="bc-track"><div class="bc-fill ok" style="width:97.2%"></div><div class="bc-tgt"></div></div><div class="bc-val ok">97.2%</div></div>
+          <div class="bc-row" onclick="drillSite('DFW1')"><div class="bc-site">DFW-1</div><div class="bc-track"><div class="bc-fill ok" style="width:95.8%"></div><div class="bc-tgt"></div></div><div class="bc-val ok">95.8%</div></div>
+          <div class="bc-row" onclick="drillSite('LGB1')"><div class="bc-site">LGB-1</div><div class="bc-track"><div class="bc-fill ok" style="width:95.1%"></div><div class="bc-tgt"></div></div><div class="bc-val ok">95.1%</div></div>
+          <div class="bc-row" onclick="drillSite('MDW1')"><div class="bc-site">MDW-1</div><div class="bc-track"><div class="bc-fill warn" style="width:91.4%"></div><div class="bc-tgt"></div></div><div class="bc-val warn">91.4%</div></div>
+          <div class="bc-row" onclick="drillSite('EWR1')"><div class="bc-site">EWR-1</div><div class="bc-track"><div class="bc-fill bad" style="width:87.2%"></div><div class="bc-tgt"></div></div><div class="bc-val bad">87.2%</div></div>
+          <div class="bc-row" onclick="drillSite('ATL1')"><div class="bc-site">ATL-1</div><div class="bc-track"><div class="bc-fill bad" style="width:83.6%"></div><div class="bc-tgt"></div></div><div class="bc-val bad">83.6%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Site cards -->
+    <div class="section-label">Site Cards — click to drill in</div>
+    <div class="site-grid">
+
+      <div class="site-card" onclick="drillSite('ONT1')">
+        <div class="sc-head"><div><div class="sc-name">Ontario FC</div><div class="sc-id">ONT-1 · Inland Empire</div></div><div class="sc-status ok">On Target</div></div>
+        <div class="sc-body">
+          <div class="sc-otif-row"><div class="sc-otif ok">97.2%</div><div class="sc-delta pos">▲ +2.2pp<br><span style="color:var(--ink-3);font-size:0.62rem">vs 95.0% target</span></div></div>
+          <div class="sc-spark"><div class="sc-spk ok" style="height:88%"></div><div class="sc-spk ok" style="height:92%"></div><div class="sc-spk ok" style="height:95%"></div><div class="sc-spk ok" style="height:90%"></div><div class="sc-spk ok" style="height:97%"></div><div class="sc-spk ok" style="height:93%"></div><div class="sc-spk ok" style="height:96%"></div><div class="sc-spk ok" style="height:98%"></div></div>
+          <div class="sc-metrics">
+            <div class="scm"><div class="scm-l">On-Time</div><div class="scm-v ok">97.8%</div></div>
+            <div class="scm"><div class="scm-l">In-Full</div><div class="scm-v ok">98.1%</div></div>
+            <div class="scm"><div class="scm-l">Accuracy</div><div class="scm-v ok">99.4%</div></div>
+            <div class="scm"><div class="scm-l">Fcst Var.</div><div class="scm-v ok">+3%</div></div>
+          </div>
+        </div>
+        <div class="sc-foot"><div class="sc-exc">Exceptions: <span class="ok">0</span></div><div class="sc-drill">View detail →</div></div>
+      </div>
+
+      <div class="site-card" onclick="drillSite('DFW1')">
+        <div class="sc-head"><div><div class="sc-name">Dallas-Fort Worth FC</div><div class="sc-id">DFW-1 · North Texas</div></div><div class="sc-status ok">On Target</div></div>
+        <div class="sc-body">
+          <div class="sc-otif-row"><div class="sc-otif ok">95.8%</div><div class="sc-delta pos">▲ +0.8pp<br><span style="color:var(--ink-3);font-size:0.62rem">vs 95.0% target</span></div></div>
+          <div class="sc-spark"><div class="sc-spk" style="height:82%"></div><div class="sc-spk ok" style="height:96%"></div><div class="sc-spk ok" style="height:94%"></div><div class="sc-spk" style="height:88%"></div><div class="sc-spk ok" style="height:97%"></div><div class="sc-spk ok" style="height:95%"></div><div class="sc-spk ok" style="height:96%"></div><div class="sc-spk ok" style="height:96%"></div></div>
+          <div class="sc-metrics">
+            <div class="scm"><div class="scm-l">On-Time</div><div class="scm-v ok">96.2%</div></div>
+            <div class="scm"><div class="scm-l">In-Full</div><div class="scm-v ok">97.4%</div></div>
+            <div class="scm"><div class="scm-l">Accuracy</div><div class="scm-v ok">99.1%</div></div>
+            <div class="scm"><div class="scm-l">Fcst Var.</div><div class="scm-v ok">−2%</div></div>
+          </div>
+        </div>
+        <div class="sc-foot"><div class="sc-exc">Exceptions: <span class="ok">0</span></div><div class="sc-drill">View detail →</div></div>
+      </div>
+
+      <div class="site-card" onclick="drillSite('LGB1')">
+        <div class="sc-head"><div><div class="sc-name">Long Beach FC</div><div class="sc-id">LGB-1 · Southern CA</div></div><div class="sc-status ok">On Target</div></div>
+        <div class="sc-body">
+          <div class="sc-otif-row"><div class="sc-otif ok">95.1%</div><div class="sc-delta pos">▲ +0.1pp<br><span style="color:var(--ink-3);font-size:0.62rem">vs 95.0% target</span></div></div>
+          <div class="sc-spark"><div class="sc-spk ok" style="height:97%"></div><div class="sc-spk ok" style="height:95%"></div><div class="sc-spk" style="height:88%"></div><div class="sc-spk" style="height:84%"></div><div class="sc-spk ok" style="height:96%"></div><div class="sc-spk ok" style="height:95%"></div><div class="sc-spk" style="height:91%"></div><div class="sc-spk ok" style="height:95%"></div></div>
+          <div class="sc-metrics">
+            <div class="scm"><div class="scm-l">On-Time</div><div class="scm-v ok">95.6%</div></div>
+            <div class="scm"><div class="scm-l">In-Full</div><div class="scm-v ok">96.2%</div></div>
+            <div class="scm"><div class="scm-l">Accuracy</div><div class="scm-v warn">98.1%</div></div>
+            <div class="scm"><div class="scm-l">Fcst Var.</div><div class="scm-v warn">+9%</div></div>
+          </div>
+        </div>
+        <div class="sc-foot"><div class="sc-exc">Exceptions: <span style="color:var(--amber);font-weight:600">2</span></div><div class="sc-drill">View detail →</div></div>
+      </div>
+
+      <div class="site-card atrisk" onclick="drillSite('MDW1')">
+        <div class="sc-head"><div><div class="sc-name">Chicago Midway FC</div><div class="sc-id">MDW-1 · Chicagoland</div></div><div class="sc-status warn">At Risk</div></div>
+        <div class="sc-body">
+          <div class="sc-otif-row"><div class="sc-otif warn">91.4%</div><div class="sc-delta neg">▼ −3.6pp<br><span style="color:var(--ink-3);font-size:0.62rem">vs 95.0% target</span></div></div>
+          <div class="sc-spark"><div class="sc-spk ok" style="height:96%"></div><div class="sc-spk" style="height:88%"></div><div class="sc-spk warn" style="height:72%"></div><div class="sc-spk warn" style="height:78%"></div><div class="sc-spk" style="height:84%"></div><div class="sc-spk warn" style="height:80%"></div><div class="sc-spk warn" style="height:76%"></div><div class="sc-spk warn" style="height:73%"></div></div>
+          <div class="sc-metrics">
+            <div class="scm"><div class="scm-l">On-Time</div><div class="scm-v warn">92.8%</div></div>
+            <div class="scm"><div class="scm-l">In-Full</div><div class="scm-v ok">96.4%</div></div>
+            <div class="scm"><div class="scm-l">Accuracy</div><div class="scm-v warn">97.2%</div></div>
+            <div class="scm"><div class="scm-l">Fcst Var.</div><div class="scm-v bad">+11%</div></div>
+          </div>
+        </div>
+        <div class="sc-foot"><div class="sc-exc">Exceptions: <span class="bad">4</span></div><div class="sc-drill">View detail →</div></div>
+      </div>
+
+      <div class="site-card breach" onclick="drillSite('EWR1')">
+        <div class="sc-head"><div><div class="sc-name">Newark FC</div><div class="sc-id">EWR-1 · New Jersey</div></div><div class="sc-status bad">Breach</div></div>
+        <div class="sc-body">
+          <div class="sc-otif-row"><div class="sc-otif bad">87.2%</div><div class="sc-delta neg">▼ −7.8pp<br><span style="color:var(--ink-3);font-size:0.62rem">vs 95.0% target</span></div></div>
+          <div class="sc-spark"><div class="sc-spk ok" style="height:96%"></div><div class="sc-spk" style="height:89%"></div><div class="sc-spk bad" style="height:68%"></div><div class="sc-spk bad" style="height:62%"></div><div class="sc-spk bad" style="height:66%"></div><div class="sc-spk bad" style="height:60%"></div><div class="sc-spk bad" style="height:58%"></div><div class="sc-spk bad" style="height:55%"></div></div>
+          <div class="sc-metrics">
+            <div class="scm"><div class="scm-l">On-Time</div><div class="scm-v warn">91.4%</div></div>
+            <div class="scm"><div class="scm-l">In-Full</div><div class="scm-v ok">96.1%</div></div>
+            <div class="scm"><div class="scm-l">Accuracy</div><div class="scm-v bad">88.9%</div></div>
+            <div class="scm"><div class="scm-l">Fcst Var.</div><div class="scm-v bad">+18%</div></div>
+          </div>
+        </div>
+        <div class="sc-foot"><div class="sc-exc">Exceptions: <span class="bad">7</span></div><div class="sc-drill">View detail →</div></div>
+      </div>
+
+      <div class="site-card breach" onclick="drillSite('ATL1')">
+        <div class="sc-head"><div><div class="sc-name">Atlanta FC</div><div class="sc-id">ATL-1 · Southeast</div></div><div class="sc-status bad">Breach</div></div>
+        <div class="sc-body">
+          <div class="sc-otif-row"><div class="sc-otif bad">83.6%</div><div class="sc-delta neg">▼ −11.4pp<br><span style="color:var(--ink-3);font-size:0.62rem">vs 95.0% target</span></div></div>
+          <div class="sc-spark"><div class="sc-spk ok" style="height:95%"></div><div class="sc-spk" style="height:90%"></div><div class="sc-spk bad" style="height:72%"></div><div class="sc-spk bad" style="height:65%"></div><div class="sc-spk bad" style="height:60%"></div><div class="sc-spk bad" style="height:58%"></div><div class="sc-spk bad" style="height:55%"></div><div class="sc-spk bad" style="height:52%"></div></div>
+          <div class="sc-metrics">
+            <div class="scm"><div class="scm-l">On-Time</div><div class="scm-v bad">85.1%</div></div>
+            <div class="scm"><div class="scm-l">In-Full</div><div class="scm-v warn">94.2%</div></div>
+            <div class="scm"><div class="scm-l">Accuracy</div><div class="scm-v bad">86.4%</div></div>
+            <div class="scm"><div class="scm-l">Fcst Var.</div><div class="scm-v bad">+24%</div></div>
+          </div>
+        </div>
+        <div class="sc-foot"><div class="sc-exc">Exceptions: <span class="bad">8</span></div><div class="sc-drill">View detail →</div></div>
+      </div>
+
+    </div>
+  </div><!-- end network -->
+
+  <!-- ══════════════════════════════════════
+       PAGE 2 — EXECUTIVE OVERVIEW
+  ══════════════════════════════════════ -->
+  <div class="panel" id="page-exec">
+    <div class="ctx-bar">
+      <div class="crumb"><span class="active">Executive Overview</span><span class="sep">›</span><span>Network · All Sites</span></div>
+      <div class="ctx-spacer"></div>
+      <div class="ctx-period mono" style="font-size:0.62rem;color:var(--ink-3)">W08 · Feb 2026</div>
+    </div>
+    <div class="section-label">L1 Outcome</div>
+    <div style="padding:0 20px;">
+      <div class="exec-wide">
+        <div class="ew-main">
+          <div class="ew-lbl">Network OTIF Rate · WTD</div>
+          <div class="ew-val">89.4%</div>
+          <div class="ew-tgt">Target 95.0% · Gap −5.6pp · 3 of 6 sites below target</div>
+        </div>
+        <div class="ew-spark">
+          <div class="ew-spk bad" style="height:52%"></div><div class="ew-spk" style="height:62%"></div>
+          <div class="ew-spk" style="height:70%"></div><div class="ew-spk ok" style="height:84%"></div>
+          <div class="ew-spk ok" style="height:81%"></div><div class="ew-spk" style="height:75%"></div>
+          <div class="ew-spk bad" style="height:59%"></div><div class="ew-spk bad" style="height:55%"></div>
+          <div class="ew-spk bad" style="height:52%"></div><div class="ew-spk bad" style="height:50%"></div>
+          <div class="ew-spk bad" style="height:48%"></div><div class="ew-spk curr" style="height:46%"></div>
+        </div>
+        <div class="ew-meta">
+          <div class="ew-orders-lbl mono" style="font-size:0.58rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-3)">Orders Evaluated</div>
+          <div class="ew-orders">89,242</div>
+          <div style="font-size:0.65rem;color:var(--ink-3);margin-top:2px">Network · WTD · binary</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">L2 Drivers</div>
+    <div class="exec-body">
+      <div class="metric-card"><div class="mc-lbl">On-Time Rate</div><div class="mc-val warn">92.1%</div><div class="mc-sub">Target 95.0% · <span class="neg">▼ −2.9pp</span></div><div class="mc-bar"><div class="mc-fill warn" style="width:92.1%"></div></div></div>
+      <div class="metric-card"><div class="mc-lbl">In-Full Rate</div><div class="mc-val ok">96.8%</div><div class="mc-sub">Target 95.0% · <span class="pos">▲ +1.8pp</span></div><div class="mc-bar"><div class="mc-fill" style="width:96.8%"></div></div></div>
+      <div class="metric-card"><div class="mc-lbl">Order Accuracy</div><div class="mc-val bad">88.9%</div><div class="mc-sub">Target 99.0% · <span class="neg">▼ −10.1pp</span></div><div class="mc-bar"><div class="mc-fill bad" style="width:88.9%"></div></div></div>
+    </div>
+    <div class="section-label">Context Signals</div>
+    <div class="exec-body">
+      <div class="metric-card"><div class="mc-lbl">Forecast Variance (Network)</div><div class="mc-val bad">+14%</div><div class="mc-sub">Tolerance ±10% · Planning accountability</div></div>
+      <div class="metric-card"><div class="mc-lbl">Sites In Breach</div><div class="mc-val bad">2</div><div class="mc-sub">EWR-1 · ATL-1 · immediate attention</div></div>
+      <div class="metric-card"><div class="mc-lbl">Active Exceptions</div><div class="mc-val bad">19</div><div class="mc-sub">Across 6 sites · WTD</div></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE 3 — DIAGNOSTIC LADDER
+  ══════════════════════════════════════ -->
+  <div class="panel" id="page-diag">
+    <div class="ctx-bar">
+      <div class="crumb"><span class="active">Diagnostic Ladder</span><span class="sep">›</span><span>L1 · OTIF Rate</span></div>
+      <div class="ctx-spacer"></div>
+      <div class="ctx-period mono" style="font-size:0.62rem;color:var(--ink-3)">Network · All Sites · WTD</div>
+    </div>
+    <div class="diag-layout">
+      <div class="diag-sidebar">
+        <div class="ds-head"><h3>KPI Navigator</h3></div>
+        <div class="ds-level-lbl">L1 · Outcome</div>
+        <div class="ds-item active">OTIF Rate <div class="ds-dot bad"></div></div>
+        <div class="ds-level-lbl">L2 · Drivers</div>
+        <div class="ds-item">On-Time Rate <div class="ds-dot warn"></div></div>
+        <div class="ds-item">In-Full Rate <div class="ds-dot"></div></div>
+        <div class="ds-item">Order Accuracy <div class="ds-dot bad"></div></div>
+        <div class="ds-level-lbl">L3 · Diagnostics</div>
+        <div class="ds-item">Wave Adherence <div class="ds-dot warn"></div></div>
+        <div class="ds-item">Forecast Variance <div class="ds-dot bad"></div></div>
+        <div class="ds-item">Pick Accuracy <div class="ds-dot"></div></div>
+        <div class="ds-item">Dock Utilization <div class="ds-dot"></div></div>
+        <div class="ds-level-lbl">L4 · Floor Actions</div>
+        <div class="ds-item">Labor Allocation <div class="ds-dot warn"></div></div>
+        <div class="ds-item">Slot Compliance <div class="ds-dot bad"></div></div>
+        <div class="ds-item">Carrier Pickup <div class="ds-dot"></div></div>
+      </div>
+      <div class="diag-main">
+        <div class="diag-hero">
+          <div><div class="dh-lbl">L1 · OTIF Rate · WTD</div><div class="dh-val">89.4%</div><div class="dh-tgt">Target 95.0% · Gap −5.6pp · 89,242 orders evaluated</div></div>
+          <div class="ew-spark" style="height:40px;">
+            <div class="ew-spk bad" style="height:52%"></div><div class="ew-spk" style="height:62%"></div>
+            <div class="ew-spk" style="height:70%"></div><div class="ew-spk ok" style="height:84%"></div>
+            <div class="ew-spk ok" style="height:81%"></div><div class="ew-spk" style="height:75%"></div>
+            <div class="ew-spk bad" style="height:59%"></div><div class="ew-spk bad" style="height:55%"></div>
+            <div class="ew-spk bad" style="height:52%"></div><div class="ew-spk bad" style="height:50%"></div>
+            <div class="ew-spk bad" style="height:48%"></div><div class="ew-spk curr" style="height:46%"></div>
+          </div>
+          <div style="text-align:right"><div class="dh-lbl">12-week trend</div><div class="mono" style="font-size:0.72rem;color:var(--red)">4-week decline</div></div>
+        </div>
+        <div class="why-label">Why is OTIF below target?</div>
+        <div class="diag-grid">
+          <div class="diag-card">
+            <div class="dc-top"><div><div class="dc-name">On-Time Rate</div><div class="dc-role">L2 · Primary contributor to gap</div></div><div class="dc-val warn">92.1%</div></div>
+            <div class="dc-bar"><div class="dc-fill warn" style="width:92.1%"></div></div>
+            <div class="dc-note">2.9pp below target — wave adherence identified as upstream driver. Accounts for ~50% of OTIF gap.</div>
+            <span class="dc-drill">→ Drill to On-Time diagnostics (L3)</span>
+          </div>
+          <div class="diag-card">
+            <div class="dc-top"><div><div class="dc-name">Order Accuracy</div><div class="dc-role">L2 · Secondary contributor</div></div><div class="dc-val bad">88.9%</div></div>
+            <div class="dc-bar"><div class="dc-fill bad" style="width:88.9%"></div></div>
+            <div class="dc-note">10.1pp below target — pick/pack errors in Zone B. Slot compliance flagged as root cause at L4.</div>
+            <span class="dc-drill">→ Drill to accuracy diagnostics (L3)</span>
+          </div>
+          <div class="diag-card">
+            <div class="dc-top"><div><div class="dc-name">In-Full Rate</div><div class="dc-role">L2 · On target this period</div></div><div class="dc-val ok">96.8%</div></div>
+            <div class="dc-bar"><div class="dc-fill" style="width:96.8%"></div></div>
+            <div class="dc-note">1.8pp above target — not a driver this week. Inventory availability healthy across network.</div>
+            <span class="dc-drill" style="color:var(--ink-4)">→ View in-full detail</span>
+          </div>
+          <div class="diag-card">
+            <div class="dc-top"><div><div class="dc-name">Forecast Variance</div><div class="dc-role">L3 · Context / accountability signal</div></div><div class="dc-val bad">+14%</div></div>
+            <div class="dc-bar"><div class="dc-fill bad" style="width:55%"></div></div>
+            <div class="dc-note">Exceeds ±10% tolerance — Planning accountability applies. Volume surge explains wave misses at EWR-1, ATL-1.</div>
+            <span class="dc-drill">→ View variance operating model</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE 4 — CONTROL TOWER
+  ══════════════════════════════════════ -->
+  <div class="panel" id="page-tower">
+    <div class="ctx-bar">
+      <div class="crumb"><span class="active">Control Tower</span><span class="sep">›</span><span>All Sites · Real-time</span></div>
+      <div class="ctx-spacer"></div>
+      <div class="ctx-period mono" style="font-size:0.62rem;color:var(--ink-3)">As of 6:14 AM · Hourly refresh</div>
+    </div>
+    <!-- Outcome band repeated here for control tower -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--rule);background:var(--off);">
+      <div style="padding:12px 16px;border-right:1px solid var(--rule)"><div class="nk-lbl">OTIF · WTD</div><div class="nk-val bad" style="font-size:1.8rem">89.4%</div><div class="nk-sub">Target 95.0% <span class="neg">▼ −5.6pp</span></div></div>
+      <div style="padding:12px 16px;border-right:1px solid var(--rule)"><div class="nk-lbl">On-Time</div><div class="nk-val warn" style="font-size:1.3rem">92.1%</div><div class="nk-sub"><span class="neg">▼ −2.9pp</span></div></div>
+      <div style="padding:12px 16px;border-right:1px solid var(--rule)"><div class="nk-lbl">In-Full</div><div class="nk-val ok" style="font-size:1.3rem">96.8%</div><div class="nk-sub"><span class="pos">▲ +1.8pp</span></div></div>
+      <div style="padding:12px 16px;border-right:1px solid var(--rule)"><div class="nk-lbl">Order Accuracy</div><div class="nk-val bad" style="font-size:1.3rem">88.9%</div><div class="nk-sub"><span class="neg">▼ −10.1pp</span></div></div>
+      <div style="padding:12px 16px;"><div class="nk-lbl">Active Exceptions</div><div class="nk-val bad" style="font-size:1.3rem">19</div><div class="nk-sub">Across all sites</div></div>
+    </div>
+    <div class="tower-cols">
+      <div class="tower-col">
+        <div class="tc-head"><div class="tc-name">L2 — Drivers</div><div class="tc-role">Why did OTIF fail?</div></div>
+        <div class="tc-met"><div class="ind bad"></div><div class="tc-body"><div class="tc-mname">Order Accuracy Rate</div><div class="tc-msub">Pick/pack error contributor</div></div><div class="tc-mval bad">88.9%</div></div>
+        <div class="tc-met"><div class="ind warn"></div><div class="tc-body"><div class="tc-mname">On-Time Shipment Rate</div><div class="tc-msub">8:30 AM manifest cutoff</div></div><div class="tc-mval warn">92.1%</div></div>
+        <div class="tc-met"><div class="ind"></div><div class="tc-body"><div class="tc-mname">In-Full Rate</div><div class="tc-msub">Units shipped vs ordered</div></div><div class="tc-mval ok">96.8%</div></div>
+        <div class="tc-met"><div class="ind warn"></div><div class="tc-body"><div class="tc-mname">Carrier Tender Accept</div><div class="tc-msub">Carrier compliance rate</div></div><div class="tc-mval warn">93.2%</div></div>
+      </div>
+      <div class="tower-col">
+        <div class="tc-head"><div class="tc-name">L3 — Diagnostics</div><div class="tc-role">Root cause signals</div></div>
+        <div class="tc-met"><div class="ind bad"></div><div class="tc-body"><div class="tc-mname">Forecast Variance</div><div class="tc-msub">Plan vs actual · Planning acct.</div></div><div class="tc-mval bad">+14%</div></div>
+        <div class="tc-met"><div class="ind warn"></div><div class="tc-body"><div class="tc-mname">Wave Adherence Rate</div><div class="tc-msub">Waves released on schedule</div></div><div class="tc-mval warn">76%</div></div>
+        <div class="tc-met"><div class="ind warn"></div><div class="tc-body"><div class="tc-mname">Units Per Hour (Pick)</div><div class="tc-msub">vs labor standard 100 UPH</div></div><div class="tc-mval warn">91 UPH</div></div>
+        <div class="tc-met"><div class="ind"></div><div class="tc-body"><div class="tc-mname">Pick Accuracy</div><div class="tc-msub">Unit-level error rate</div></div><div class="tc-mval ok">99.1%</div></div>
+        <div class="tc-met"><div class="ind"></div><div class="tc-body"><div class="tc-mname">Dock Utilization</div><div class="tc-msub">Outbound door usage</div></div><div class="tc-mval">84%</div></div>
+      </div>
+      <div class="tower-col">
+        <div class="tc-head"><div class="tc-name">L4 — Floor Actions</div><div class="tc-role">Physical DC actions</div></div>
+        <div class="tc-met"><div class="ind bad"></div><div class="tc-body"><div class="tc-mname">Slot Compliance</div><div class="tc-msub">Pick location adherence</div></div><div class="tc-mval bad">79%</div></div>
+        <div class="tc-met"><div class="ind warn"></div><div class="tc-body"><div class="tc-mname">Labor Allocation</div><div class="tc-msub">Planned vs actual headcount</div></div><div class="tc-mval warn">−18 HC</div></div>
+        <div class="tc-met"><div class="ind warn"></div><div class="tc-body"><div class="tc-mname">Outbound Sort Accuracy</div><div class="tc-msub">Parcel divert rate</div></div><div class="tc-mval warn">97.3%</div></div>
+        <div class="tc-met"><div class="ind"></div><div class="tc-body"><div class="tc-mname">Carrier Pickup Compliance</div><div class="tc-msub">On-time door arrival</div></div><div class="tc-mval ok">96%</div></div>
+        <div class="tc-met"><div class="ind"></div><div class="tc-body"><div class="tc-mname">Pack Station Throughput</div><div class="tc-msub">Packs per station hour</div></div><div class="tc-mval">140/hr</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE 5 — EXCEPTION GRID
+  ══════════════════════════════════════ -->
+  <div class="panel" id="page-exc">
+    <div class="ctx-bar">
+      <div class="crumb"><span class="active">Exception Grid</span><span class="sep">›</span><span>All Sites · All Owners</span></div>
+      <div class="ctx-spacer"></div>
+      <div class="ctx-period mono" style="font-size:0.62rem;color:var(--ink-3)">Network · WTD</div>
+    </div>
+    <div class="exc-gauges">
+      <div class="eg-score">
+        <div class="eg-score-lbl">OTIF · WTD</div>
+        <div class="eg-score-val">89.4%</div>
+        <div class="eg-score-tgt mono" style="font-size:0.62rem">Target 95.0%</div>
+      </div>
+      <div class="eg-gauges">
+        <div class="eg-gauge"><div class="eg-ring bad"><div class="eg-inner">92%</div></div><div class="eg-glbl">On-Time</div></div>
+        <div class="eg-gauge"><div class="eg-ring" style="background:conic-gradient(var(--green) 0% 97%, var(--rule) 97%)"><div class="eg-inner">97%</div></div><div class="eg-glbl">In-Full</div></div>
+        <div class="eg-gauge"><div class="eg-ring vbad"><div class="eg-inner">89%</div></div><div class="eg-glbl">Accuracy</div></div>
+        <div class="eg-gauge"><div class="eg-ring warn" style="background:conic-gradient(var(--amber) 0% 76%, var(--rule) 76%)"><div class="eg-inner">76%</div></div><div class="eg-glbl">Wave Adh.</div></div>
+        <div class="eg-gauge"><div class="eg-ring vbad" style="background:conic-gradient(var(--red) 0% 28%, var(--rule) 28%)"><div class="eg-inner">+14%</div></div><div class="eg-glbl">Fcst Var.</div></div>
+      </div>
+      <div class="eg-count">
+        <div class="eg-count-lbl mono" style="font-size:0.58rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-3)">Exceptions</div>
+        <div class="eg-count-val">19</div>
+      </div>
+    </div>
+    <div class="exc-filter-bar">
+      <div class="efb-lbl">Owner:</div>
+      <div class="gb-chip on" onclick="toggleChip(this,'owner')">All</div>
+      <div class="gb-chip" onclick="toggleChip(this,'owner')">DC Ops</div>
+      <div class="gb-chip" onclick="toggleChip(this,'owner')">Planning</div>
+      <div class="gb-chip" onclick="toggleChip(this,'owner')">Carrier</div>
+      <div class="gb-sep"></div>
+      <div class="efb-lbl">Level:</div>
+      <div class="gb-chip on" onclick="toggleChip(this,'level')">All</div>
+      <div class="gb-chip" onclick="toggleChip(this,'level')">L2</div>
+      <div class="gb-chip" onclick="toggleChip(this,'level')">L3</div>
+      <div class="gb-chip" onclick="toggleChip(this,'level')">L4</div>
+      <div class="gb-sep"></div>
+      <div class="efb-lbl">Site:</div>
+      <div class="gb-chip on" onclick="toggleChip(this,'site-f')">All</div>
+      <div class="gb-chip" onclick="toggleChip(this,'site-f')">EWR-1</div>
+      <div class="gb-chip" onclick="toggleChip(this,'site-f')">ATL-1</div>
+      <div class="gb-chip" onclick="toggleChip(this,'site-f')">MDW-1</div>
+      <div class="efb-spacer"></div>
+      <div class="efb-sort mono" style="font-size:0.6rem;color:var(--ink-3)">Sorted by OTIF impact ↓</div>
+    </div>
+    <div class="exc-grid">
+      <div class="exc-thead">
+        <div class="eth">Level</div><div class="eth">Status</div><div class="eth">Exception</div>
+        <div class="eth">Actual</div><div class="eth">Target</div>
+        <div class="eth">OTIF Impact</div><div class="eth">Owner</div>
+      </div>
+      <div class="exc-row r-red"><div class="ec mono muted">L3</div><div class="ec"><span class="epill red">BREACH</span></div><div class="ec bold">Forecast Variance — ATL-1 Zones 1-3</div><div class="ec mono bad">+24%</div><div class="ec mono muted">±10%</div><div class="ec"><div class="impact-row"><div class="impact-track"><div class="impact-fill high"></div></div><div class="impact-txt">High</div></div></div><div class="ec"><span class="epill blue">Planning</span></div></div>
+      <div class="exc-row r-red"><div class="ec mono muted">L2</div><div class="ec"><span class="epill red">BREACH</span></div><div class="ec bold">On-Time Rate — ATL-1 All Carriers</div><div class="ec mono bad">85.1%</div><div class="ec mono muted">95.0%</div><div class="ec"><div class="impact-row"><div class="impact-track"><div class="impact-fill high"></div></div><div class="impact-txt">High</div></div></div><div class="ec"><span class="epill ink">DC Ops</span></div></div>
+      <div class="exc-row r-red"><div class="ec mono muted">L2</div><div class="ec"><span class="epill red">BREACH</span></div><div class="ec bold">Order Accuracy — EWR-1 Shift 1 / Zone B</div><div class="ec mono bad">88.9%</div><div class="ec mono muted">99.0%</div><div class="ec"><div class="impact-row"><div class="impact-track"><div class="impact-fill high"></div></div><div class="impact-txt">High</div></div></div><div class="ec"><span class="epill ink">DC Ops</span></div></div>
+      <div class="exc-row r-red"><div class="ec mono muted">L4</div><div class="ec"><span class="epill red">BREACH</span></div><div class="ec bold">Slot Compliance — ATL-1 Zones A &amp; B</div><div class="ec mono bad">71%</div><div class="ec mono muted">95%</div><div class="ec"><div class="impact-row"><div class="impact-track"><div class="impact-fill high"></div></div><div class="impact-txt">High</div></div></div><div class="ec"><span class="epill ink">DC Ops</span></div></div>
+      <div class="exc-row r-red"><div class="ec mono muted">L3</div><div class="ec"><span class="epill red">BREACH</span></div><div class="ec bold">Forecast Variance — EWR-1 Zone 4</div><div class="ec mono bad">+18%</div><div class="ec mono muted">±10%</div><div class="ec"><div class="impact-row"><div class="impact-track"><div class="impact-fill high"></div></div><div class="impact-txt">High</div></div></div><div class="ec"><span class="epill blue">Planning</span></div></div>
+      <div class="exc-row r-amber"><div class="ec mono muted">L3</div><div class="ec"><span class="epill amber">AT RISK</span></div><div class="ec bold">Wave Adherence — EWR-1 Waves 3 &amp; 5</div><div class="ec mono warn">71%</div><div class="ec mono muted">90%</div><div class="ec"><div class="impact-row"><div class="impact-track"><div class="impact-fill med"></div></div><div class="impact-txt">Med</div></div></div><div class="ec"><span class="epill ink">DC Ops</span></div></div>
+      <div class="exc-row r-amber"><div class="ec mono muted">L2</div><div class="ec"><span class="epill amber">AT RISK</span></div><div class="ec bold">On-Time Rate — MDW-1 Carrier UPS Ground</div><div class="ec mono warn">91.4%</div><div class="ec mono muted">95.0%</div><div class="ec"><div class="impact-row"><div class="impact-track"><div class="impact-fill med"></div></div><div class="impact-txt">Med</div></div></div><div class="ec"><span class="epill amber">Carrier</span></div></div>
+      <div class="exc-row r-amber"><div class="ec mono muted">L4</div><div class="ec"><span class="epill amber">AT RISK</span></div><div class="ec bold">Labor Allocation — EWR-1 Shift 2 Pack</div><div class="ec mono warn">−14 HC</div><div class="ec mono muted">Plan</div><div class="ec"><div class="impact-row"><div class="impact-track"><div class="impact-fill med"></div></div><div class="impact-txt">Med</div></div></div><div class="ec"><span class="epill ink">DC Ops</span></div></div>
+    </div>
+  </div>
+
+</div><!-- end shell -->
+
+<script>
+// ── Site data ──────────────────────────
+const sites = {
+  ONT1: { id:'ONT-1', name:'Ontario FC', sub:'Inland Empire · Ecommerce Fulfillment', otif:'97.2%', cls:'ok', tgt:'Target 95.0% · +2.2pp above' },
+  DFW1: { id:'DFW-1', name:'Dallas-Fort Worth FC', sub:'North Texas · Ecommerce Fulfillment', otif:'95.8%', cls:'ok', tgt:'Target 95.0% · +0.8pp above' },
+  LGB1: { id:'LGB-1', name:'Long Beach FC', sub:'Southern CA · Ecommerce Fulfillment', otif:'95.1%', cls:'ok', tgt:'Target 95.0% · +0.1pp above' },
+  MDW1: { id:'MDW-1', name:'Chicago Midway FC', sub:'Chicagoland · Ecommerce Fulfillment', otif:'91.4%', cls:'warn', tgt:'Target 95.0% · Gap −3.6pp' },
+  EWR1: { id:'EWR-1', name:'Newark FC', sub:'New Jersey · Ecommerce Fulfillment', otif:'87.2%', cls:'bad', tgt:'Target 95.0% · Gap −7.8pp' },
+  ATL1: { id:'ATL-1', name:'Atlanta FC', sub:'Southeast · Ecommerce Fulfillment', otif:'83.6%', cls:'bad', tgt:'Target 95.0% · Gap −11.4pp' },
+};
+
+function drillSite(key) {
+  const s = sites[key];
+  document.getElementById('sd-id').textContent = s.id;
+  document.getElementById('sd-name').textContent = s.name;
+  document.getElementById('sd-sub').textContent = s.sub;
+  document.getElementById('site-crumb').textContent = s.id;
+  const ov = document.getElementById('sd-otif');
+  ov.textContent = s.otif;
+  ov.className = 'sh-otif-val ' + s.cls;
+  document.getElementById('sd-tgt').textContent = s.tgt;
+
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('site-detail').classList.add('active');
+}
+
+function backToNetwork() {
+  document.getElementById('site-detail').classList.remove('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-network').classList.add('active');
+  document.querySelectorAll('.pn-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+}
+
+function showPage(id) {
+  document.getElementById('site-detail').classList.remove('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.pn-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+function toggleChip(el, group) {
+  // For channel/period — single select
+  el.closest('.gb-chips, .exc-filter-bar').querySelectorAll('.gb-chip[onclick*="\'"+group+"\'"]').forEach ? null : null;
+  // Simple: toggle active on clicked, remove from siblings in same group
+  const parent = el.parentElement;
+  parent.querySelectorAll('.gb-chip').forEach(c => {
+    if(c.getAttribute('onclick') && c.getAttribute('onclick').includes("'"+group+"'")) {
+      c.classList.remove('on');
+    }
+  });
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>
